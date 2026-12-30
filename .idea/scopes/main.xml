@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="main" pattern="file[NaturesAura.main]:java/de/ellpeck/naturesaura//*&amp;&amp;!file[NaturesAura.main]:java/de/ellpeck/naturesaura/api//*" />
+</component>
