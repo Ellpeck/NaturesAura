@@ -8,8 +8,6 @@ import de.ellpeck.naturesaura.blocks.BlockFurnaceHeater;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticleStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -20,6 +18,8 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlastFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.SmokerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 import java.lang.reflect.Field;
@@ -115,19 +115,19 @@ public class BlockEntityFurnaceHeater extends BlockEntityImpl implements ITickab
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
 
         if (type == SaveType.SYNC)
-            compound.putBoolean("active", this.isActive);
+            output.putBoolean("active", this.isActive);
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
 
         if (type == SaveType.SYNC)
-            this.isActive = compound.getBoolean("active");
+            this.isActive = input.getBoolean("active");
     }
 
     @Override

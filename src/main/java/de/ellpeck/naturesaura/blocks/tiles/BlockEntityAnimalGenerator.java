@@ -16,7 +16,7 @@ public class BlockEntityAnimalGenerator extends BlockEntityImpl implements ITick
 
     @Override
     public void tick() {
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             if (this.level.getGameTime() % 10 != 0)
                 return;
             if (this.timeRemaining <= 0)

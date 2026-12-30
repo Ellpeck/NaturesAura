@@ -7,10 +7,10 @@ import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.EnergyStorage;
 
@@ -24,15 +24,15 @@ public class BlockEntityRFConverter extends BlockEntityImpl implements ITickable
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
-        compound.putInt("energy", this.storage.getEnergyStored());
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
+        output.putInt("energy", this.storage.getEnergyStored());
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
-        this.storage.setEnergy(compound.getInt("energy"));
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
+        this.storage.setEnergy(input.getInt("energy"));
     }
 
     @Override

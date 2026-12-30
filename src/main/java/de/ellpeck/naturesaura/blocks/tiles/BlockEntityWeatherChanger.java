@@ -5,14 +5,14 @@ import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.api.misc.WeatherType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -89,23 +89,23 @@ public class BlockEntityWeatherChanger extends BlockEntityImpl implements ITicka
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
-            compound.putInt("time", this.processTime);
+            output.putInt("time", this.processTime);
             if (this.type != null)
-                compound.putInt("weather", this.type.ordinal());
-            compound.putInt("amount", this.itemAmount);
+                output.putInt("weather", this.type.ordinal());
+            output.putInt("amount", this.itemAmount);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            this.processTime = compound.getInt("time");
-            this.type = WeatherType.values()[compound.getInt("weather")];
-            this.itemAmount = compound.getInt("amount");
+            this.processTime = input.getInt("time");
+            this.type = WeatherType.values()[input.getInt("weather")];
+            this.itemAmount = input.getInt("amount");
         }
     }
 

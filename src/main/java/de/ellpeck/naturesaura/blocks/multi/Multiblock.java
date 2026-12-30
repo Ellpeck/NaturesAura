@@ -81,17 +81,16 @@ public class Multiblock implements IMultiblock {
 
             var value = rawMatchers[i + 1];
             if (value instanceof BlockState state) {
-                matchers.put(c, new Matcher(state,
-                        (level, start, offset, pos, other, otherC) -> other == state));
+                matchers.put(c, new Matcher(state, (_, _, _, _, other, _) -> other == state));
             } else if (value instanceof Block block) {
-                matchers.put(c, new Matcher(block.defaultBlockState(),
-                        (level, start, offset, pos, state, otherC) -> state.getBlock() == block));
-            } else
+                matchers.put(c, new Matcher(block.defaultBlockState(), (_, _, _, _, state, _) -> state.getBlock() == block));
+            } else {
                 matchers.put(c, (Matcher) value);
+            }
         }
 
-        for (var x = 0; x < this.width; x++)
-            for (var y = 0; y < this.height; y++)
+        for (var x = 0; x < this.width; x++) {
+            for (var y = 0; y < this.height; y++) {
                 for (var z = 0; z < this.depth; z++) {
                     var matcher = matchers.get(this.rawPattern[x][y][z]);
                     if (matcher == null)
@@ -99,6 +98,8 @@ public class Multiblock implements IMultiblock {
                     if (matcher.check() != null)
                         this.matchers.put(new BlockPos(x, y, z), matcher);
                 }
+            }
+        }
 
         PatchouliCompat.addPatchouliMultiblock(name, pattern, rawMatchers);
         NaturesAuraAPI.MULTIBLOCKS.put(this.name, this);

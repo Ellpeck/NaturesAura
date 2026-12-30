@@ -1,10 +1,10 @@
 package de.ellpeck.naturesaura.blocks.tiles;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BlockEntityAuraBloom extends BlockEntityImpl implements ITickableBlockEntity {
 
@@ -28,16 +28,16 @@ public class BlockEntityAuraBloom extends BlockEntityImpl implements ITickableBl
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type == SaveType.TILE)
-            compound.putBoolean("just_generated", this.justGenerated);
+            output.putBoolean("just_generated", this.justGenerated);
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type == SaveType.TILE)
-            this.justGenerated = compound.getBoolean("just_generated");
+            this.justGenerated = input.getBoolean("just_generated");
     }
 }

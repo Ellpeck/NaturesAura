@@ -5,14 +5,14 @@ import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -99,26 +99,26 @@ public class BlockEntityChorusGenerator extends BlockEntityImpl implements ITick
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type == SaveType.TILE) {
             var list = new ListTag();
             for (var pos : this.currentlyBreaking)
                 list.add(NbtUtils.writeBlockPos(pos));
-            compound.put("breaking", list);
-            compound.putInt("aura", this.auraPerBlock);
+            output.put("breaking", list);
+            output.putInt("aura", this.auraPerBlock);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type == SaveType.TILE) {
             this.currentlyBreaking.clear();
-            var list = compound.getList("breaking", ListTag.TAG_INT_ARRAY);
+            var list = input.getList("breaking", ListTag.TAG_INT_ARRAY);
             for (var tag : list)
                 this.currentlyBreaking.add(Helper.readBlockPos(tag));
-            this.auraPerBlock = compound.getInt("aura");
+            this.auraPerBlock = input.getInt("aura");
         }
     }
 

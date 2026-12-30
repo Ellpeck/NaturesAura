@@ -3,7 +3,7 @@ package de.ellpeck.naturesaura.blocks;
 import com.mojang.serialization.MapCodec;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.data.BlockStateGenerator;
-import de.ellpeck.naturesaura.data.ItemModelGenerator;
+import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.items.ModItems;
 import de.ellpeck.naturesaura.packet.PacketClient;
 import de.ellpeck.naturesaura.packet.PacketHandler;
@@ -156,7 +156,7 @@ public class BlockDimensionRail extends BaseRailBlock implements IModItem, ICust
     }
 
     @Override
-    public void generateCustomItemModel(ItemModelGenerator generator) {
+    public void generateCustomItemModel(ModelProvider generator) {
         generator.withExistingParent(this.getBaseName(), "item/generated").texture("layer0", "block/" + this.getBaseName());
     }
 

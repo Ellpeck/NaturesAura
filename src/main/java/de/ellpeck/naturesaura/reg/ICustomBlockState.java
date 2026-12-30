@@ -1,8 +1,8 @@
 package de.ellpeck.naturesaura.reg;
 
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
+import net.minecraft.client.data.models.BlockModelGenerators;
 
 public interface ICustomBlockState {
 
-    void generateCustomBlockState(BlockStateGenerator generator);
+    void generateCustomBlockState(BlockModelGenerators blockModels);
 }

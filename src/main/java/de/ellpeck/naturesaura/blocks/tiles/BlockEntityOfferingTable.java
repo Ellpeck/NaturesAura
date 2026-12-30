@@ -7,7 +7,6 @@ import de.ellpeck.naturesaura.packet.PacketParticles;
 import de.ellpeck.naturesaura.recipes.ModRecipes;
 import de.ellpeck.naturesaura.recipes.OfferingRecipe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.EntityType;
@@ -16,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -107,29 +108,29 @@ public class BlockEntityOfferingTable extends BlockEntityImpl implements ITickab
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
-            compound.put("items", this.items.serializeNBT(registries));
+            output.put("items", this.items.serializeNBT(registries));
 
             if (type != SaveType.SYNC) {
                 var list = new ListTag();
                 for (var stack : this.itemsToSpawn)
                     list.add(stack.save(registries, new CompoundTag()));
-                compound.put("items_to_spawn", list);
+                output.put("items_to_spawn", list);
             }
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            this.items.deserializeNBT(registries, compound.getCompound("items"));
+            this.items.deserializeNBT(registries, input.getCompound("items"));
 
             if (type != SaveType.SYNC) {
                 this.itemsToSpawn.clear();
-                var list = compound.getList("items_to_spawn", 10);
+                var list = input.getList("items_to_spawn", 10);
                 for (var base : list)
                     this.itemsToSpawn.add(ItemStack.parseOptional(registries, (CompoundTag) base));
             }

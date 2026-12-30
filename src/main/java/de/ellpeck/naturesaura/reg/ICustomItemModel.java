@@ -1,8 +1,8 @@
 package de.ellpeck.naturesaura.reg;
 
-import de.ellpeck.naturesaura.data.ItemModelGenerator;
+import net.minecraft.client.data.models.ItemModelGenerators;
 
 public interface ICustomItemModel {
 
-    void generateCustomItemModel(ItemModelGenerator generator);
+    void generateCustomItemModel(ItemModelGenerators itemModels);
 }

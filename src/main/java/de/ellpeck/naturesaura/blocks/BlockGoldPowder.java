@@ -1,7 +1,7 @@
 package de.ellpeck.naturesaura.blocks;
 
 import de.ellpeck.naturesaura.data.BlockStateGenerator;
-import de.ellpeck.naturesaura.data.ItemModelGenerator;
+import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.reg.IColorProvidingBlock;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
@@ -232,7 +232,7 @@ public class BlockGoldPowder extends BlockImpl implements IColorProvidingBlock, 
     }
 
     @Override
-    public void generateCustomItemModel(ItemModelGenerator generator) {
+    public void generateCustomItemModel(ModelProvider generator) {
         generator.withExistingParent(this.getBaseName(), "item/generated").texture("layer0", "item/" + this.getBaseName());
     }
 

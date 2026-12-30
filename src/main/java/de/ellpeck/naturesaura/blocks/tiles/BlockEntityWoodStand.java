@@ -7,8 +7,6 @@ import de.ellpeck.naturesaura.packet.PacketParticleStream;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import de.ellpeck.naturesaura.recipes.TreeRitualRecipe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,6 +18,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
@@ -156,33 +156,33 @@ public class BlockEntityWoodStand extends BlockEntityImpl implements ITickableBl
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK)
-            compound.put("items", this.items.serializeNBT(registries));
+            output.put("items", this.items.serializeNBT(registries));
 
         if (type == SaveType.TILE) {
             if (this.ritualPos != null && this.recipe != null) {
-                compound.putLong("ritual_pos", this.ritualPos.asLong());
-                compound.putInt("timer", this.timer);
-                compound.putString("recipe", this.recipe.toString());
+                output.putLong("ritual_pos", this.ritualPos.asLong());
+                output.putInt("timer", this.timer);
+                output.putString("recipe", this.recipe.toString());
             }
         }
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK)
-            this.items.deserializeNBT(registries, compound.getCompound("items"));
+            this.items.deserializeNBT(registries, input.getCompound("items"));
 
         if (type == SaveType.TILE) {
-            if (compound.contains("recipe")) {
-                this.ritualPos = BlockPos.of(compound.getLong("ritual_pos"));
-                this.timer = compound.getInt("timer");
+            if (input.contains("recipe")) {
+                this.ritualPos = BlockPos.of(input.getLong("ritual_pos"));
+                this.timer = input.getInt("timer");
                 if (this.hasLevel())
-                    this.recipe = (RecipeHolder<TreeRitualRecipe>) this.level.getRecipeManager().byKey(Identifier.parse(compound.getString("recipe"))).orElse(null);
+                    this.recipe = (RecipeHolder<TreeRitualRecipe>) this.level.getRecipeManager().byKey(Identifier.parse(input.getString("recipe"))).orElse(null);
             }
         }
     }

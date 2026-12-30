@@ -2,7 +2,6 @@ package de.ellpeck.naturesaura.data;
 
 import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.blocks.ModBlocks;
-import de.ellpeck.naturesaura.items.ModItems;
 import de.ellpeck.naturesaura.reg.IAxeBreakable;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
 import net.minecraft.core.HolderLookup;
@@ -14,8 +13,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -26,8 +23,8 @@ public class BlockTagProvider extends BlockTagsProvider {
     public static final TagKey<Block> ALTAR_GOLD_BRICK = BlockTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_gold_brick"));
     public static final TagKey<Block> ALTAR_FANCY_BRICK = BlockTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_fancy_brick"));
 
-    public BlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, NaturesAura.MOD_ID, existingFileHelper);
+    public BlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, NaturesAura.MOD_ID);
     }
 
     @Override

@@ -2,10 +2,10 @@ package de.ellpeck.naturesaura.blocks.tiles;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -84,25 +84,25 @@ public class BlockEntityItemDistributor extends BlockEntityImpl implements ITick
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type == SaveType.TILE) {
-            compound.putInt("cooldown", this.cooldown);
-            compound.putInt("side", this.currentSide.ordinal());
+            output.putInt("cooldown", this.cooldown);
+            output.putInt("side", this.currentSide.ordinal());
         }
         if (type != SaveType.BLOCK)
-            compound.putBoolean("random", this.isRandomMode);
+            output.putBoolean("random", this.isRandomMode);
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type == SaveType.TILE) {
-            this.cooldown = compound.getInt("cooldown");
-            this.currentSide = Direction.values()[compound.getInt("side")];
+            this.cooldown = input.getInt("cooldown");
+            this.currentSide = Direction.values()[input.getInt("side")];
         }
         if (type != SaveType.BLOCK)
-            this.isRandomMode = compound.getBoolean("random");
+            this.isRandomMode = input.getBoolean("random");
     }
 
 }

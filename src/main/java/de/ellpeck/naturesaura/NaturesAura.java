@@ -1,6 +1,6 @@
 package de.ellpeck.naturesaura;
 
-import com.google.common.base.Strings;
+import com.mojang.logging.LogUtils;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.blocks.multi.Multiblocks;
 import de.ellpeck.naturesaura.chunk.effect.DrainSpotEffects;
@@ -17,8 +17,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Mod(NaturesAura.MOD_ID)
 public final class NaturesAura {
@@ -26,7 +25,7 @@ public final class NaturesAura {
     public static final String MOD_ID = NaturesAuraAPI.MOD_ID;
     public static final String MOD_NAME = "Nature's Aura";
 
-    public static final Logger LOGGER = LogManager.getLogger(NaturesAura.MOD_NAME);
+    public static final Logger LOGGER = LogUtils.getLogger();
     public static NaturesAura instance;
     public static IProxy proxy;
 
@@ -37,7 +36,7 @@ public final class NaturesAura {
         ModConfig.instance = new ModConfig(builder);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, builder.build());
 
-        NaturesAura.proxy = FMLEnvironment.dist.isClient() ? new ClientProxy(container) : new ServerProxy();
+        NaturesAura.proxy = FMLEnvironment.getDist().isClient() ? new ClientProxy(container) : new ServerProxy();
 
         container.getEventBus().addListener(this::setup);
     }
@@ -50,7 +49,7 @@ public final class NaturesAura {
 
     private void preInit(FMLCommonSetupEvent event) {
         Compat.setup(event);
-        new Multiblocks();
+        Multiblocks.init();
 
         NeoForge.EVENT_BUS.register(new CommonEvents());
 
@@ -70,8 +69,8 @@ public final class NaturesAura {
         NaturesAura.proxy.postInit(event);
 
         NaturesAura.LOGGER.info("-- Nature's Aura Fake Player Information --");
-        NaturesAura.LOGGER.info("Name: {}", ModRegistry.FAKE_PLAYER.getName());
-        NaturesAura.LOGGER.info("UUID: {}", ModRegistry.FAKE_PLAYER.getId());
+        NaturesAura.LOGGER.info("Name: {}", ModRegistry.FAKE_PLAYER.name());
+        NaturesAura.LOGGER.info("UUID: {}", ModRegistry.FAKE_PLAYER.id());
         NaturesAura.LOGGER.info("-------------------------------------------");
     }
 

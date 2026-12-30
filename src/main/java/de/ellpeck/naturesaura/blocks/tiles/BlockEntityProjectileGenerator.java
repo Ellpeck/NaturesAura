@@ -2,9 +2,9 @@ package de.ellpeck.naturesaura.blocks.tiles;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BlockEntityProjectileGenerator extends BlockEntityImpl {
 
@@ -15,17 +15,17 @@ public class BlockEntityProjectileGenerator extends BlockEntityImpl {
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK)
-            compound.putInt("next_side", this.nextSide.ordinal());
+            output.putInt("next_side", this.nextSide.ordinal());
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK)
-            this.nextSide = Direction.values()[compound.getInt("next_side")];
+            this.nextSide = Direction.values()[input.getInt("next_side")];
     }
 
     @Override

@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
-import de.ellpeck.naturesaura.data.ItemModelGenerator;
+import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.reg.IColorProvidingItem;
 import de.ellpeck.naturesaura.reg.ICustomCreativeTab;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
@@ -74,7 +74,7 @@ public class ItemAuraBottle extends ItemImpl implements IColorProvidingItem, ICu
     }
 
     @Override
-    public void generateCustomItemModel(ItemModelGenerator generator) {
+    public void generateCustomItemModel(ModelProvider generator) {
         generator.withExistingParent(this.getBaseName(), "item/generated")
             .texture("layer0", "item/" + this.getBaseName())
             .texture("layer1", "item/" + this.getBaseName() + "_overlay");

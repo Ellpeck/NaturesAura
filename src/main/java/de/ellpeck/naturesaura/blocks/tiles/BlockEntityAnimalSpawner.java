@@ -10,8 +10,6 @@ import de.ellpeck.naturesaura.packet.PacketParticles;
 import de.ellpeck.naturesaura.recipes.AnimalSpawnerRecipe;
 import de.ellpeck.naturesaura.recipes.ModRecipes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +17,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -138,31 +138,31 @@ public class BlockEntityAnimalSpawner extends BlockEntityImpl implements ITickab
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
             if (this.currentRecipe != null) {
-                compound.putString("recipe", this.currentRecipe.id().toString());
-                compound.putDouble("spawn_x", this.spawnX);
-                compound.putDouble("spawn_z", this.spawnZ);
-                compound.putInt("time", this.time);
+                output.putString("recipe", this.currentRecipe.id().toString());
+                output.putDouble("spawn_x", this.spawnX);
+                output.putDouble("spawn_z", this.spawnZ);
+                output.putInt("time", this.time);
             }
         }
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            if (compound.contains("recipe")) {
+            if (input.contains("recipe")) {
                 if (this.hasLevel()) {
-                    var name = Identifier.parse(compound.getString("recipe"));
+                    var name = Identifier.parse(input.getString("recipe"));
                     this.currentRecipe = (RecipeHolder<AnimalSpawnerRecipe>) this.level.getRecipeManager().byKey(name).orElse(null);
                 }
-                this.spawnX = compound.getDouble("spawn_x");
-                this.spawnZ = compound.getDouble("spawn_z");
-                this.time = compound.getInt("time");
+                this.spawnX = input.getDouble("spawn_x");
+                this.spawnZ = input.getDouble("spawn_z");
+                this.time = input.getInt("time");
             } else {
                 this.currentRecipe = null;
                 this.time = 0;

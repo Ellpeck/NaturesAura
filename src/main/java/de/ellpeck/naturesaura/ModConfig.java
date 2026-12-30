@@ -209,7 +209,7 @@ public final class ModConfig {
 
         try {
             for (var s : this.plantBoostExceptions.get())
-                PlantBoostEffect.EXCEPTIONS.add(Objects.requireNonNull(BuiltInRegistries.BLOCK.get(Identifier.parse(s))));
+                PlantBoostEffect.EXCEPTIONS.add(BuiltInRegistries.BLOCK.get(Identifier.parse(s)).orElseThrow().value());
         } catch (Exception e) {
             NaturesAura.LOGGER.warn("Error parsing plantBoostExceptions", e);
 
@@ -219,7 +219,7 @@ public final class ModConfig {
             for (var s : this.additionalProjectiles.get()) {
                 var split = s.split("->");
                 var name = Identifier.parse(split[0]);
-                var type = Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.get(name));
+                var type = BuiltInRegistries.ENTITY_TYPE.get(name).orElseThrow().value();
                 var amount = Integer.parseInt(split[1]);
                 NaturesAuraAPI.PROJECTILE_GENERATIONS.put(type, amount);
             }

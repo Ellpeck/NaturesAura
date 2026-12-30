@@ -33,20 +33,19 @@ public final class Multiblocks {
         new String[][]{
             {"    W    ", " W     W ", "   GGG   ", "  GG GG  ", "W G 0 G W", "  GG GG  ", "   GGG   ", " W     W ", "    W    "}},
         'W', new Matcher(ModBlocks.WOOD_STAND.defaultBlockState(),
-            (level, start, offset, pos, state, c) -> level != null || state.getBlock() == ModBlocks.WOOD_STAND),
+            (level, _, _, _, state, _) -> level != null || state.getBlock() == ModBlocks.WOOD_STAND),
         'G', ModBlocks.GOLD_POWDER,
-        '0', new Matcher(Blocks.OAK_SAPLING.defaultBlockState(),
-            (level, start, offset, pos, state, c) -> {
-                if (state.getBlock() instanceof SaplingBlock || state.is(BlockTags.LOGS))
-                    return true;
-                // try-catch to prevent blocks that need to have been placed crashing here
-                try {
-                    var stack = new ItemStack(state.getBlock());
-                    return !stack.isEmpty() && level.getRecipeManager().getRecipesFor(ModRecipes.TREE_RITUAL_TYPE, null, level).stream().anyMatch(r -> r.value().saplingType.test(stack));
-                } catch (Exception e) {
-                    return false;
-                }
+        '0', new Matcher(Blocks.OAK_SAPLING.defaultBlockState(), (level, _, _, _, state, _) -> {
+            if (state.getBlock() instanceof SaplingBlock || state.is(BlockTags.LOGS))
+                return true;
+            // try-catch to prevent blocks that need to have been placed crashing here
+            try {
+                var stack = new ItemStack(state.getBlock());
+                return !stack.isEmpty() && level.getServer().getRecipeManager().recipeMap().getRecipesFor(ModRecipes.TREE_RITUAL_TYPE, null, level).anyMatch(r -> r.value().saplingType.test(stack));
+            } catch (Exception e) {
+                return false;
             }
+        }
         ),
         ' ', Matcher.any());
     public static final IMultiblock POTION_GENERATOR = NaturesAuraAPI.instance().createMultiblock(
@@ -64,8 +63,7 @@ public final class Multiblocks {
         Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering_table"),
         new String[][]{
             {"  RRRRR  ", " R     R ", "R  RRR  R", "R R   R R", "R R 0 R R", "R R   R R", "R  RRR  R", " R     R ", "  RRRRR  "}},
-        'R', new Matcher(Blocks.POPPY.defaultBlockState(),
-            (level, start, offset, pos, state, c) -> state.is(BlockTags.SMALL_FLOWERS)),
+        'R', new Matcher(Blocks.POPPY.defaultBlockState(), (_, _, _, _, state, _) -> state.is(BlockTags.SMALL_FLOWERS)),
         '0', ModBlocks.OFFERING_TABLE,
         ' ', Matcher.any());
     public static final IMultiblock ANIMAL_SPAWNER = NaturesAuraAPI.instance().createMultiblock(
@@ -100,4 +98,7 @@ public final class Multiblocks {
         '0', ModBlocks.RF_CONVERTER,
         ' ', Matcher.any());
 
+    public static void init() {
+        // no-op, just to load the class
+    }
 }

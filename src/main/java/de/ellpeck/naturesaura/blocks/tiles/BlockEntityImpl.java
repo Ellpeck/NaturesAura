@@ -2,6 +2,7 @@ package de.ellpeck.naturesaura.blocks.tiles;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.blocks.ModBlocks;
 import de.ellpeck.naturesaura.packet.PacketHandler;
@@ -14,13 +15,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 public class BlockEntityImpl extends BlockEntity {
 
@@ -31,26 +38,26 @@ public class BlockEntityImpl extends BlockEntity {
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-        this.writeNBT(compound, SaveType.TILE, registries);
+    protected void saveAdditional(ValueOutput output) {
+        this.serialize(output, SaveType.TILE);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        this.readNBT(tag, SaveType.TILE, registries);
+    protected void loadAdditional(ValueInput input) {
+        this.deserialize(input, SaveType.TILE);
     }
 
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
+    public void serialize(ValueOutput output, SaveType type) {
         if (type != SaveType.BLOCK) {
-            super.saveAdditional(compound, registries);
-            compound.putInt("redstone", this.redstonePower);
+            super.saveAdditional(output);
+            output.putInt("redstone", this.redstonePower);
         }
     }
 
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
+    public void deserialize(ValueInput input, SaveType type) {
         if (type != SaveType.BLOCK) {
-            super.loadAdditional(compound, registries);
-            this.redstonePower = compound.getInt("redstone");
+            super.loadAdditional(input);
+            this.redstonePower = input.getIntOr("redstone", 0);
         }
     }
 
@@ -60,43 +67,41 @@ public class BlockEntityImpl extends BlockEntity {
 
     @Override
     public final ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this, (e, r) -> {
-            var compound = new CompoundTag();
-            this.writeNBT(compound, SaveType.SYNC, r);
-            return compound;
-        });
+        return ClientboundBlockEntityDataPacket.create(this, BlockEntity::getUpdateTag);
     }
 
     @Override
     public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        var compound = new CompoundTag();
-        this.writeNBT(compound, SaveType.SYNC, registries);
-        return compound;
+        try (var reporter = new ProblemReporter.ScopedCollector(this.problemPath(), NaturesAura.LOGGER)) {
+            var output = TagValueOutput.createWithContext(reporter, registries);
+            this.serialize(output, SaveType.SYNC);
+            return output.buildResult();
+        }
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        this.readNBT(tag, SaveType.SYNC, registries);
+    public void handleUpdateTag(ValueInput input) {
+        this.deserialize(input, SaveType.SYNC);
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
-        this.readNBT(pkt.getTag(), SaveType.SYNC, registries);
+    public void onDataPacket(Connection net, ValueInput valueInput) {
+        this.deserialize(valueInput, SaveType.SYNC);
     }
 
     public void sendToClients() {
         var world = (ServerLevel) this.getLevel();
-        var entities = world.getChunkSource().chunkMap.getPlayers(new ChunkPos(this.getBlockPos()), false);
+        var entities = world.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(this.getBlockPos()), false);
         var packet = this.getUpdatePacket();
         for (var e : entities)
             e.connection.send(packet);
     }
 
     public void dropInventory() {
-        var handler = this.level.getCapability(Capabilities.ItemHandler.BLOCK, this.worldPosition, this.getBlockState(), this, null);
+        var handler = this.level.getCapability(Capabilities.Item.BLOCK, this.worldPosition, this.getBlockState(), this, null);
         if (handler != null) {
-            for (var i = 0; i < handler.getSlots(); i++) {
-                var stack = handler.getStackInSlot(i);
+            for (var i = 0; i < handler.size(); i++) {
+                var stack = ItemUtil.getStack(handler, i);
                 if (!stack.isEmpty()) {
                     var item = new ItemEntity(this.level, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5, stack);
                     this.level.addFreshEntity(item);
@@ -106,17 +111,24 @@ public class BlockEntityImpl extends BlockEntity {
     }
 
     public void modifyDrop(ItemStack regularItem) {
-        var compound = new CompoundTag();
-        this.writeNBT(compound, SaveType.BLOCK, this.getLevel().registryAccess());
-        if (!compound.isEmpty())
-            regularItem.set(DroppedItemData.TYPE, new DroppedItemData(compound));
+        try (var reporter = new ProblemReporter.ScopedCollector(this.problemPath(), NaturesAura.LOGGER)) {
+            var output = TagValueOutput.createWithContext(reporter, this.level.registryAccess());
+            this.serialize(output, SaveType.BLOCK);
+            var compound = output.buildResult();
+            if (!compound.isEmpty())
+                regularItem.set(DroppedItemData.TYPE, new DroppedItemData(compound));
+        }
     }
 
     public void loadDataOnPlace(ItemStack stack) {
         if (stack.has(DroppedItemData.TYPE)) {
             var compound = stack.get(DroppedItemData.TYPE).data;
-            if (compound != null)
-                this.readNBT(compound, SaveType.BLOCK, this.level.registryAccess());
+            if (compound != null) {
+                try (var reporter = new ProblemReporter.ScopedCollector(this.problemPath(), NaturesAura.LOGGER)) {
+                    var input = TagValueInput.create(reporter, this.level.registryAccess(), compound);
+                    this.deserialize(input, SaveType.BLOCK);
+                }
+            }
         }
     }
 
@@ -145,7 +157,7 @@ public class BlockEntityImpl extends BlockEntity {
     }
 
     public void spawnCannotGenerateParticles() {
-        if (this.level.isClientSide)
+        if (this.level.isClientSide())
             return;
         PacketHandler.sendToAllAround(this.level, this.worldPosition, 32, new PacketParticles(this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), PacketParticles.Type.CANNOT_GENERATE));
     }

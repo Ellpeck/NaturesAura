@@ -7,13 +7,14 @@ import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticleStream;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 import java.util.ArrayList;
@@ -98,8 +99,8 @@ public class BlockEntityFlowerGenerator extends BlockEntityImpl implements ITick
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
 
         if (type != SaveType.SYNC && !this.consumedRecently.isEmpty()) {
             var list = new ListTag();
@@ -112,16 +113,16 @@ public class BlockEntityFlowerGenerator extends BlockEntityImpl implements ITick
                 tag.putInt("amount", entry.getValue().intValue());
                 list.add(tag);
             }
-            compound.put("consumed_recently", list);
+            output.put("consumed_recently", list);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.SYNC) {
             this.consumedRecently.clear();
-            var list = compound.getList("consumed_recently", 10);
+            var list = input.getList("consumed_recently", 10);
             for (var base : list) {
                 var tag = (CompoundTag) base;
                 var block = BuiltInRegistries.BLOCK.get(Identifier.parse(tag.getString("block")));

@@ -2,7 +2,7 @@ package de.ellpeck.naturesaura.items;
 
 import de.ellpeck.naturesaura.Helper;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
-import de.ellpeck.naturesaura.data.ItemModelGenerator;
+import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
@@ -62,7 +62,7 @@ public class ItemLootFinder extends ItemImpl implements ICustomItemModel {
     }
 
     @Override
-    public void generateCustomItemModel(ItemModelGenerator generator) {
+    public void generateCustomItemModel(ModelProvider generator) {
         generator.withExistingParent(this.getBaseName(), "item/handheld").texture("layer0", "item/" + this.getBaseName());
     }
 

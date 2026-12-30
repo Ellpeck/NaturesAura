@@ -8,14 +8,14 @@ import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticleStream;
 import de.ellpeck.naturesaura.reg.ModRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
@@ -177,32 +177,32 @@ public class BlockEntityFieldCreator extends BlockEntityImpl implements ITickabl
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
             if (this.connectionOffset != null)
-                compound.putLong("connection", this.connectionOffset.asLong());
-            compound.putBoolean("main", this.isMain);
-            compound.putBoolean("charged", this.isCharged);
+                output.putLong("connection", this.connectionOffset.asLong());
+            output.putBoolean("main", this.isMain);
+            output.putBoolean("charged", this.isCharged);
 
             if (type == SaveType.TILE)
-                compound.putInt("timer", this.chargeTimer);
+                output.putInt("timer", this.chargeTimer);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            if (compound.contains("connection"))
-                this.connectionOffset = BlockPos.of(compound.getLong("connection"));
+            if (input.contains("connection"))
+                this.connectionOffset = BlockPos.of(input.getLong("connection"));
             else
                 this.connectionOffset = null;
-            this.isMain = compound.getBoolean("main");
-            this.isCharged = compound.getBoolean("charged");
+            this.isMain = input.getBoolean("main");
+            this.isCharged = input.getBoolean("charged");
 
             if (type == SaveType.TILE)
-                this.chargeTimer = compound.getInt("timer");
+                this.chargeTimer = input.getInt("timer");
         }
     }
 

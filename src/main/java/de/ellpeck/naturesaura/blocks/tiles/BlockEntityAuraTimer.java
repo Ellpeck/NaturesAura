@@ -8,11 +8,11 @@ import de.ellpeck.naturesaura.items.ModItems;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.Map;
 
@@ -99,20 +99,20 @@ public class BlockEntityAuraTimer extends BlockEntityImpl implements ITickableBl
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
-            compound.put("items", this.itemHandler.serializeNBT(registries));
-            compound.putInt("timer", this.timer);
+            output.put("items", this.itemHandler.serializeNBT(registries));
+            output.putInt("timer", this.timer);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            this.itemHandler.deserializeNBT(registries, compound.getCompound("items"));
-            this.timer = compound.getInt("timer");
+            this.itemHandler.deserializeNBT(registries, input.getCompound("items"));
+            this.timer = input.getInt("timer");
         }
     }
 

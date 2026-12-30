@@ -14,6 +14,7 @@ import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -26,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -51,6 +53,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
@@ -106,7 +110,7 @@ public final class Helper {
     public static ChunkAccess getLoadedChunk(LevelAccessor level, int x, int z) {
         // as always, this code is EXTREMELY FRAGILE and editing it before the next major version will probably break it
         if (level.getChunkSource() instanceof ServerChunkCache cache) {
-            return cache.isPositionTicking(ChunkPos.asLong(x, z)) ? cache.getChunk(x, z, ChunkStatus.FULL, false) : null;
+            return cache.isPositionTicking(ChunkPos.pack(x, z)) ? cache.getChunk(x, z, ChunkStatus.FULL, false) : null;
         } else {
             return level.getChunk(x, z, ChunkStatus.FULL, false);
         }
@@ -125,15 +129,15 @@ public final class Helper {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static void renderItemInGui(GuiGraphics graphics, ItemStack stack, int x, int y, float scale) {
+    public static void renderItemInGui(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, float scale) {
         var poseStack = graphics.pose();
-        poseStack.pushPose();
+        poseStack.pushMatrix();
         poseStack.translate(x, y, 0);
         poseStack.scale(scale, scale, scale);
         graphics.setColor(1, 1, 1, 1);
         graphics.renderItem(stack, 0, 0);
         graphics.renderItemDecorations(Minecraft.getInstance().font, stack, 0, 0, null);
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -164,21 +168,26 @@ public final class Helper {
         buffer.addVertex(x, y, z).setColor(r, g, b, a);
     }
 
-    public static ItemInteractionResult putStackOnTile(Player player, InteractionHand hand, BlockPos pos, int slot, boolean sound) {
+    public static InteractionResult putStackOnTile(Player player, InteractionHand hand, BlockPos pos, int slot, boolean sound) {
         var tile = player.level().getBlockEntity(pos);
         if (tile instanceof BlockEntityImpl) {
-            var handler = (IItemHandlerModifiable) tile.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, null);
+            var handler = tile.getLevel().getCapability(Capabilities.Item.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, null);
             if (handler != null) {
                 var handStack = player.getItemInHand(hand);
                 if (!handStack.isEmpty()) {
-                    var remain = handler.insertItem(slot, handStack, player.level().isClientSide);
-                    if (!ItemStack.matches(remain, handStack)) {
+                    int inserted;
+                    try (var transaction = Transaction.openRoot()) {
+                        inserted = handler.insert(slot, ItemResource.of(handStack), handStack.count(), transaction);
+                        if (!player.level().isClientSide())
+                            transaction.commit();
+                    }
+                    if (inserted > 0) {
                         if (sound)
                             player.level().playSound(player, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                                 SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.PLAYERS, 0.75F, 1F);
-                        if (!player.level().isClientSide)
-                            player.setItemInHand(hand, remain);
-                        return ItemInteractionResult.SUCCESS;
+                        if (!player.level().isClientSide())
+                            player.setItemInHand(hand, handStack.copyWithCount(handStack.count() - inserted));
+                        return InteractionResult.SUCCESS;
                     }
                 }
 

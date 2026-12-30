@@ -162,7 +162,7 @@ public class InternalHooks implements NaturesAuraAPI.IInternalHooks {
                 lowestSpot.setValue(spot.getLeft());
             }
         });
-        var lowest = lowestSpot.getValue();
+        var lowest = lowestSpot.get();
         if (lowest == null || lowestAmount.intValue() >= 0)
             lowest = defaultSpot;
         return lowest;
@@ -179,7 +179,7 @@ public class InternalHooks implements NaturesAuraAPI.IInternalHooks {
                 highestSpot.setValue(spot.getLeft());
             }
         });
-        var highest = highestSpot.getValue();
+        var highest = highestSpot.get();
         if (highest == null || highestAmount.intValue() <= 0)
             highest = defaultSpot;
         return highest;

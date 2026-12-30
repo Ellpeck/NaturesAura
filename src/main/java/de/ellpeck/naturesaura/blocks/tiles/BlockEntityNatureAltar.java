@@ -11,8 +11,6 @@ import de.ellpeck.naturesaura.packet.PacketParticles;
 import de.ellpeck.naturesaura.recipes.AltarRecipe;
 import de.ellpeck.naturesaura.recipes.ModRecipes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -213,35 +213,35 @@ public class BlockEntityNatureAltar extends BlockEntityImpl implements ITickable
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
-            compound.put("items", this.items.serializeNBT(registries));
-            compound.putBoolean("complete", this.isComplete);
-            this.container.writeNBT(compound);
+            output.put("items", this.items.serializeNBT(registries));
+            output.putBoolean("complete", this.isComplete);
+            this.container.writeNBT(output);
         }
         if (type == SaveType.TILE) {
             if (this.currentRecipe != null) {
-                compound.putString("recipe", this.currentRecipe.id().toString());
-                compound.putInt("timer", this.timer);
+                output.putString("recipe", this.currentRecipe.id().toString());
+                output.putInt("timer", this.timer);
             }
         }
     }
 
     @SuppressWarnings("unchecked")
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            this.items.deserializeNBT(registries, compound.getCompound("items"));
-            this.isComplete = compound.getBoolean("complete");
-            this.container.readNBT(compound);
+            this.items.deserializeNBT(registries, input.getCompound("items"));
+            this.isComplete = input.getBoolean("complete");
+            this.container.readNBT(input);
         }
         if (type == SaveType.TILE) {
-            if (compound.contains("recipe")) {
+            if (input.contains("recipe")) {
                 if (this.hasLevel())
-                    this.currentRecipe = (RecipeHolder<AltarRecipe>) this.level.getRecipeManager().byKey(Identifier.parse(compound.getString("recipe"))).orElse(null);
-                this.timer = compound.getInt("timer");
+                    this.currentRecipe = (RecipeHolder<AltarRecipe>) this.level.getRecipeManager().byKey(Identifier.parse(input.getString("recipe"))).orElse(null);
+                this.timer = input.getInt("timer");
             }
         }
     }

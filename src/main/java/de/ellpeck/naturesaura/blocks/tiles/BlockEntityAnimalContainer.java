@@ -28,7 +28,7 @@ public class BlockEntityAnimalContainer extends BlockEntityImpl implements ITick
 
     @Override
     public void tick() {
-        if (this.level.isClientSide)
+        if (this.level.isClientSide())
             return;
         var radius = this.getRadius();
         Set<Animal> animalsInRange = new HashSet<>(this.level.getEntitiesOfClass(Animal.class, new AABB(this.worldPosition).inflate(radius - 1)));
@@ -41,7 +41,7 @@ public class BlockEntityAnimalContainer extends BlockEntityImpl implements ITick
             distance = distance.normalize().scale(-0.15F);
             animal.setDeltaMovement(distance);
 
-            if (this.level.random.nextBoolean()) {
+            if (this.level.getRandom().nextBoolean()) {
                 var eye = animal.getEyePosition(1).add(animal.getLookAngle());
                 PacketHandler.sendToAllAround(this.level, this.worldPosition, 32,
                         new PacketParticles((float) eye.x, (float) eye.y, (float) eye.z, PacketParticles.Type.ANIMAL_CONTAINER));

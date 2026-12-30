@@ -4,27 +4,32 @@ import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.compat.Compat;
 import de.ellpeck.naturesaura.items.ModItems;
 import de.ellpeck.naturesaura.items.tools.*;
-import de.ellpeck.naturesaura.reg.IModItem;
-import de.ellpeck.naturesaura.reg.ModRegistry;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
-import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.TagAppender;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 
-import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 
-public class ItemTagProvider extends ItemTagsProvider {
+public class ItemTagProvider extends BlockTagCopyingItemTagProvider {
 
-    public ItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTagProvider, ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, blockTagProvider, NaturesAura.MOD_ID, existingFileHelper);
+    public static final TagKey<Item> REPAIRS_INFUSED_ARMOR = ItemTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "repairs_infused_armor"));
+    public static final TagKey<Item> REPAIRS_SKY_ARMOR = ItemTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "repairs_sky_armor"));
+    public static final TagKey<Item> REPAIRS_DEPTH_ARMOR = ItemTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "repairs_depth_armor"));
+
+    public ItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTags) {
+        super(output, lookupProvider, blockTags, NaturesAura.MOD_ID);
     }
 
     @Override
@@ -38,6 +43,9 @@ public class ItemTagProvider extends ItemTagsProvider {
 
         this.tag(Tags.Items.RODS_WOODEN).add(ModItems.ANCIENT_STICK);
 
+        this.tag(ItemTagProvider.REPAIRS_INFUSED_ARMOR).add(ModItems.INFUSED_IRON);
+        this.tag(ItemTagProvider.REPAIRS_SKY_ARMOR).add(ModItems.SKY_INGOT);
+        this.tag(ItemTagProvider.REPAIRS_DEPTH_ARMOR).add(ModItems.DEPTH_INGOT);
         this.tag(Tags.Items.INGOTS).add(ModItems.DEPTH_INGOT, ModItems.SKY_INGOT, ModItems.INFUSED_IRON);
 
         ModData.getAllModItems().filter(i -> i instanceof Item).map(i -> (Item) i).forEach(i -> {
@@ -69,9 +77,8 @@ public class ItemTagProvider extends ItemTagsProvider {
     }
 
     @Override
-    public IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> tag(TagKey<Item> tag) {
+    public TagAppender<Item, Item> tag(TagKey<Item> tag) {
         // super is protected, but CuriosCompat needs this
         return super.tag(tag);
     }
-
 }

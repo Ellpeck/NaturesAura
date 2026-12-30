@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 public class BlockAncientLeaves extends LeavesBlock implements IModItem, IColorProvidingBlock, IColorProvidingItem, ICustomBlockState, EntityBlock {
 
     public BlockAncientLeaves() {
-        super(Block.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.2F).randomTicks().noOcclusion().sound(SoundType.GRASS));
+        super(0.025F, Block.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.2F).randomTicks().noOcclusion().sound(SoundType.GRASS));
         ModRegistry.ALL_ITEMS.add(this);
         ModRegistry.ALL_ITEMS.add(new ModTileType<>(BlockEntityAncientLeaves::new, this));
     }
@@ -56,11 +56,11 @@ public class BlockAncientLeaves extends LeavesBlock implements IModItem, IColorP
                 var container = levelIn.getCapability(NaturesAuraAPI.AURA_CONTAINER_BLOCK_CAPABILITY, tile.getBlockPos(), tile.getBlockState(), tile, null);
                 if (container.getStoredAura() > 0) {
                     NaturesAuraAPI.instance().spawnMagicParticle(
-                            pos.getX() + rand.nextDouble(), pos.getY(), pos.getZ() + rand.nextDouble(),
-                            0F, 0F, 0F, 0xCC4780,
-                            rand.nextFloat() * 2F + 0.5F,
-                            rand.nextInt(50) + 75,
-                            rand.nextFloat() * 0.02F + 0.002F, true, true);
+                        pos.getX() + rand.nextDouble(), pos.getY(), pos.getZ() + rand.nextDouble(),
+                        0F, 0F, 0F, 0xCC4780,
+                        rand.nextFloat() * 2F + 0.5F,
+                        rand.nextInt(50) + 75,
+                        rand.nextFloat() * 0.02F + 0.002F, true, true);
 
                 }
             }

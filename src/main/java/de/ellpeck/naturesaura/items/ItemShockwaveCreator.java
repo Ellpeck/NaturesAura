@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jspecify.annotations.Nullable;
 
 public class ItemShockwaveCreator extends ItemImpl implements ITrinketItem {
 
@@ -36,8 +38,8 @@ public class ItemShockwaveCreator extends ItemImpl implements ITrinketItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level levelIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        if (levelIn.isClientSide || !(entityIn instanceof LivingEntity living))
+    public void inventoryTick(ItemStack stack, ServerLevel levelIn, Entity entityIn, EquipmentSlot slot) {
+        if (levelIn.isClientSide() || !(entityIn instanceof LivingEntity living))
             return;
         if (!living.onGround()) {
             if (stack.has(Data.TYPE) && stack.get(Data.TYPE).air)

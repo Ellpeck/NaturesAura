@@ -4,11 +4,11 @@ import de.ellpeck.naturesaura.Helper;
 import de.ellpeck.naturesaura.blocks.BlockGratedChute;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 
@@ -120,22 +120,22 @@ public class BlockEntityGratedChute extends BlockEntityImpl implements ITickable
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type != SaveType.BLOCK) {
-            compound.putInt("cooldown", this.cooldown);
-            compound.put("items", this.items.serializeNBT(registries));
-            compound.putBoolean("blacklist", this.isBlacklist);
+            output.putInt("cooldown", this.cooldown);
+            output.put("items", this.items.serializeNBT(registries));
+            output.putBoolean("blacklist", this.isBlacklist);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            this.cooldown = compound.getInt("cooldown");
-            this.items.deserializeNBT(registries, compound.getCompound("items"));
-            this.isBlacklist = compound.getBoolean("blacklist");
+            this.cooldown = input.getInt("cooldown");
+            this.items.deserializeNBT(registries, input.getCompound("items"));
+            this.isBlacklist = input.getBoolean("blacklist");
         }
     }
 

@@ -3,11 +3,11 @@ package de.ellpeck.naturesaura.blocks.tiles;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BlockEntitySlimeSplitGenerator extends BlockEntityImpl implements ITickableBlockEntity {
 
@@ -55,22 +55,22 @@ public class BlockEntitySlimeSplitGenerator extends BlockEntityImpl implements I
     }
 
     @Override
-    public void writeNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.writeNBT(compound, type, registries);
+    public void serialize(ValueOutput output, SaveType type) {
+        super.serialize(output, type);
         if (type == SaveType.TILE) {
-            compound.putInt("timer", this.generationTimer);
-            compound.putInt("amount", this.amountToRelease);
-            compound.putInt("color", this.color);
+            output.putInt("timer", this.generationTimer);
+            output.putInt("amount", this.amountToRelease);
+            output.putInt("color", this.color);
         }
     }
 
     @Override
-    public void readNBT(CompoundTag compound, SaveType type, HolderLookup.Provider registries) {
-        super.readNBT(compound, type, registries);
+    public void deserialize(ValueInput input, SaveType type) {
+        super.deserialize(input, type);
         if (type == SaveType.TILE) {
-            this.generationTimer = compound.getInt("timer");
-            this.amountToRelease = compound.getInt("amount");
-            this.color = compound.getInt("color");
+            this.generationTimer = input.getInt("timer");
+            this.amountToRelease = input.getInt("amount");
+            this.color = input.getInt("color");
         }
     }
 
