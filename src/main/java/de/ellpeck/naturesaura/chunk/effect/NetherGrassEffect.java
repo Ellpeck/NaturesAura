@@ -12,7 +12,7 @@ import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,7 @@ import net.neoforged.neoforge.common.Tags;
 
 public class NetherGrassEffect implements IDrainSpotEffect {
 
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "nether_grass");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "nether_grass");
 
     private int amount;
     private int dist;
@@ -99,7 +99,7 @@ public class NetherGrassEffect implements IDrainSpotEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return NetherGrassEffect.NAME;
     }
 

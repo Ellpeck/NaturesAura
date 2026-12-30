@@ -7,7 +7,7 @@ import de.ellpeck.naturesaura.api.multiblock.Matcher;
 import de.ellpeck.naturesaura.blocks.ModBlocks;
 import de.ellpeck.naturesaura.data.BlockTagProvider;
 import de.ellpeck.naturesaura.recipes.ModRecipes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 public final class Multiblocks {
 
     public static final IMultiblock ALTAR = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar"),
         new String[][]{
             {"    M    ", "         ", "         ", "         ", "M       M", "         ", "         ", "         ", "    M    "},
             {"    B    ", "         ", "         ", "         ", "B       B", "         ", "         ", "         ", "    B    "},
@@ -29,7 +29,7 @@ public final class Multiblocks {
         '0', ModBlocks.NATURE_ALTAR,
         ' ', Matcher.any());
     public static final IMultiblock TREE_RITUAL = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "tree_ritual"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "tree_ritual"),
         new String[][]{
             {"    W    ", " W     W ", "   GGG   ", "  GG GG  ", "W G 0 G W", "  GG GG  ", "   GGG   ", " W     W ", "    W    "}},
         'W', new Matcher(ModBlocks.WOOD_STAND.defaultBlockState(),
@@ -50,7 +50,7 @@ public final class Multiblocks {
         ),
         ' ', Matcher.any());
     public static final IMultiblock POTION_GENERATOR = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "potion_generator"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "potion_generator"),
         new String[][]{
             {"R     R", "       ", "       ", "       ", "       ", "       ", "R     R"},
             {"N     N", "       ", "       ", "       ", "       ", "       ", "N     N"},
@@ -61,7 +61,7 @@ public final class Multiblocks {
         '0', ModBlocks.POTION_GENERATOR,
         ' ', Matcher.any());
     public static final IMultiblock OFFERING_TABLE = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering_table"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering_table"),
         new String[][]{
             {"  RRRRR  ", " R     R ", "R  RRR  R", "R R   R R", "R R 0 R R", "R R   R R", "R  RRR  R", " R     R ", "  RRRRR  "}},
         'R', new Matcher(Blocks.POPPY.defaultBlockState(),
@@ -69,7 +69,7 @@ public final class Multiblocks {
         '0', ModBlocks.OFFERING_TABLE,
         ' ', Matcher.any());
     public static final IMultiblock ANIMAL_SPAWNER = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "animal_spawner"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "animal_spawner"),
         new String[][]{
             {"       ", "       ", "       ", "   0   ", "       ", "       ", "       "},
             {"  HHH  ", " HRRRH ", "HRWRWRH", "HRR RRH", "HRWRWRH", " HRRRH ", "  HHH  "}},
@@ -79,7 +79,7 @@ public final class Multiblocks {
         '0', ModBlocks.ANIMAL_SPAWNER,
         ' ', Matcher.any());
     public static final IMultiblock AUTO_CRAFTER = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "auto_crafter"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "auto_crafter"),
         new String[][]{
             {"PPPPPPP", "PLPLPLP", "PPPPPPP", "PLP0PLP", "PPPPPPP", "PLPLPLP", "PPPPPPP"}},
         'P', ModBlocks.ANCIENT_PLANKS,
@@ -87,7 +87,7 @@ public final class Multiblocks {
         '0', ModBlocks.AUTO_CRAFTER,
         ' ', Matcher.any());
     public static final IMultiblock RF_CONVERTER = NaturesAuraAPI.instance().createMultiblock(
-        ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "rf_converter"),
+        Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "rf_converter"),
         new String[][]{
             {"       ", "       ", "       ", "   R   ", "       ", "       ", "       "},
             {"       ", "   R   ", "       ", " R   R ", "       ", "   R   ", "       "},

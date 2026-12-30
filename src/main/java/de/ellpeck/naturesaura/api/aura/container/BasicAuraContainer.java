@@ -1,9 +1,11 @@
 package de.ellpeck.naturesaura.api.aura.container;
 
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
-public class BasicAuraContainer implements IAuraContainer {
+public class BasicAuraContainer implements IAuraContainer, ValueIOSerializable {
 
     protected final IAuraType type;
     protected final int maxAura;
@@ -52,11 +54,14 @@ public class BasicAuraContainer implements IAuraContainer {
         return this.type == null || type.isSimilar(this.type);
     }
 
-    public void writeNBT(CompoundTag compound) {
-        compound.putInt("aura", this.aura);
+    @Override
+    public void serialize(ValueOutput output) {
+        output.putInt("aura", this.aura);
     }
 
-    public void readNBT(CompoundTag compound) {
-        this.aura = compound.getInt("aura");
+    @Override
+    public void deserialize(ValueInput input) {
+        this.aura = input.getIntOr("aura", 0);
+
     }
 }

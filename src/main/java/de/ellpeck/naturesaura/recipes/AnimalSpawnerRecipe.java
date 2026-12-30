@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +29,7 @@ public class AnimalSpawnerRecipe extends ModRecipe {
     public final int aura;
     public final int time;
 
-    public AnimalSpawnerRecipe(ResourceLocation entityType, int aura, int time, List<Ingredient> ingredients) {
+    public AnimalSpawnerRecipe(Identifier entityType, int aura, int time, List<Ingredient> ingredients) {
         this.ingredients = ingredients;
         this.entity = BuiltInRegistries.ENTITY_TYPE.get(entityType);
         this.aura = aura;
@@ -61,7 +61,7 @@ public class AnimalSpawnerRecipe extends ModRecipe {
     public static class Serializer implements RecipeSerializer<AnimalSpawnerRecipe> {
 
         private static final MapCodec<AnimalSpawnerRecipe> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-            ResourceLocation.CODEC.fieldOf("entity").forGetter(r -> BuiltInRegistries.ENTITY_TYPE.getKey(r.entity)),
+            Identifier.CODEC.fieldOf("entity").forGetter(r -> BuiltInRegistries.ENTITY_TYPE.getKey(r.entity)),
             Codec.INT.fieldOf("aura").forGetter(r -> r.aura),
             Codec.INT.fieldOf("time").forGetter(r -> r.time),
             Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(r -> r.ingredients)

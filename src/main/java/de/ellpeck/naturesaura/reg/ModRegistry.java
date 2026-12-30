@@ -33,7 +33,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.MobCategory;
@@ -162,7 +162,7 @@ public final class ModRegistry {
             for (var block : ModRegistry.ALL_ITEMS) {
                 if (block instanceof Block && !(block instanceof INoItemBlock)) {
                     var item = new BlockItem((Block) block, new Item.Properties());
-                    h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, block.getBaseName()), item);
+                    h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, block.getBaseName()), item);
                 }
             }
 
@@ -249,18 +249,18 @@ public final class ModRegistry {
 
             for (var item : ModRegistry.ALL_ITEMS) {
                 if (item instanceof ModTileType<?> type)
-                    h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, type.getBaseName()), type.type);
+                    h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, type.getBaseName()), type.type);
             }
             Helper.populateObjectHolders(ModBlockEntities.class, event.getRegistry(), false);
         });
 
         event.register(Registries.MOB_EFFECT, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "breathless"), new PotionBreathless());
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "breathless"), new PotionBreathless());
             Helper.populateObjectHolders(ModPotions.class, event.getRegistry(), true);
         });
 
         event.register(Registries.MENU, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "ender_crate"), IMenuTypeExtension.create((windowId, inv, data) -> {
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "ender_crate"), IMenuTypeExtension.create((windowId, inv, data) -> {
                 var tile = inv.player.level().getBlockEntity(data.readBlockPos());
                 if (tile instanceof BlockEntityEnderCrate) {
                     var handler = tile.getLevel().getCapability(ItemHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, null);
@@ -268,7 +268,7 @@ public final class ModRegistry {
                 }
                 return null;
             }));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "ender_access"), IMenuTypeExtension.create((windowId, inv, data) -> {
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "ender_access"), IMenuTypeExtension.create((windowId, inv, data) -> {
                 IItemHandler handler = ILevelData.getOverworldData(inv.player.level()).getEnderStorage(data.readUtf());
                 return new ContainerEnderCrate(ModContainers.ENDER_ACCESS, windowId, inv.player, handler);
             }));
@@ -276,29 +276,29 @@ public final class ModRegistry {
         });
 
 /*        event.register(Registries.ENCHANTMENT, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_mending"), Enchantment.enchantment(
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_mending"), Enchantment.enchantment(
                 Enchantment.definition(
                     HolderSet.direct(BuiltInRegistries.ITEM.holders().filter(i -> new ItemStack(i).getCapability(NaturesAuraAPI.AURA_RECHARGE_CAPABILITY) == null).toList()),
                     // same values as unbreaking, except for the max level
                     5, 1, Enchantment.dynamicCost(5, 8), Enchantment.dynamicCost(55, 8), 2, EquipmentSlotGroup.ANY)
-            ).build(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_mending")));
+            ).build(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_mending")));
             Helper.populateObjectHolders(ModEnchantments.class, event.getRegistry(), true);
         });*/
 
         event.register(Registries.ENTITY_TYPE, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "mover_cart"), EntityType.Builder
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "mover_cart"), EntityType.Builder
                 .of(EntityMoverMinecart::new, MobCategory.MISC)
                 .sized(1, 1).setShouldReceiveVelocityUpdates(true)
                 .setTrackingRange(64).setUpdateInterval(3).fireImmune().build(NaturesAura.MOD_ID + ":mover_minecart"));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "effect_inhibitor"), EntityType.Builder
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "effect_inhibitor"), EntityType.Builder
                 .of(EntityEffectInhibitor::new, MobCategory.MISC)
                 .sized(1, 1).setShouldReceiveVelocityUpdates(true)
                 .setTrackingRange(64).setUpdateInterval(20).fireImmune().build(NaturesAura.MOD_ID + ":effect_inhibitor"));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "light_projectile"), EntityType.Builder
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "light_projectile"), EntityType.Builder
                 .<EntityLightProjectile>of(EntityLightProjectile::new, MobCategory.MISC)
                 .sized(0.5F, 0.5F).setShouldReceiveVelocityUpdates(true)
                 .setTrackingRange(64).setUpdateInterval(3).fireImmune().build(NaturesAura.MOD_ID + ":light_projectile"));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "structure_finder"), EntityType.Builder
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "structure_finder"), EntityType.Builder
                 .of(EntityStructureFinder::new, MobCategory.MISC)
                 .sized(0.5F, 0.5F).setShouldReceiveVelocityUpdates(true)
                 .setTrackingRange(64).setUpdateInterval(2).fireImmune().build(NaturesAura.MOD_ID + ":structure_finder"));
@@ -306,32 +306,32 @@ public final class ModRegistry {
         });
 
         event.register(Registries.FEATURE, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_bloom"), new LevelGenAuraBloom(ModBlocks.AURA_BLOOM, 60, false));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_cactus"), new LevelGenAuraBloom(ModBlocks.AURA_CACTUS, 60, false));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "warped_aura_mushroom"), new LevelGenAuraBloom(ModBlocks.WARPED_AURA_MUSHROOM, 10, true));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "crimson_aura_mushroom"), new LevelGenAuraBloom(ModBlocks.CRIMSON_AURA_MUSHROOM, 10, true));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_mushroom"), new LevelGenAuraBloom(ModBlocks.AURA_MUSHROOM, 20, false));
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "ancient_tree"), new LevelGenAncientTree());
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "nether_wart_mushroom"), new LevelGenNetherWartMushroom());
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_bloom"), new LevelGenAuraBloom(ModBlocks.AURA_BLOOM, 60, false));
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_cactus"), new LevelGenAuraBloom(ModBlocks.AURA_CACTUS, 60, false));
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "warped_aura_mushroom"), new LevelGenAuraBloom(ModBlocks.WARPED_AURA_MUSHROOM, 10, true));
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "crimson_aura_mushroom"), new LevelGenAuraBloom(ModBlocks.CRIMSON_AURA_MUSHROOM, 10, true));
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_mushroom"), new LevelGenAuraBloom(ModBlocks.AURA_MUSHROOM, 20, false));
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "ancient_tree"), new LevelGenAncientTree());
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "nether_wart_mushroom"), new LevelGenNetherWartMushroom());
             Helper.populateObjectHolders(ModFeatures.class, event.getRegistry(), false);
         });
 
         event.register(Registries.RECIPE_TYPE, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar"), ModRecipes.ALTAR_TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "animal_spawner"), ModRecipes.ANIMAL_SPAWNER_TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering"), ModRecipes.OFFERING_TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "tree_ritual"), ModRecipes.TREE_RITUAL_TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar"), ModRecipes.ALTAR_TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "animal_spawner"), ModRecipes.ANIMAL_SPAWNER_TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering"), ModRecipes.OFFERING_TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "tree_ritual"), ModRecipes.TREE_RITUAL_TYPE);
         });
 
         event.register(Registries.RECIPE_SERIALIZER, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar"), ModRecipes.ALTAR_SERIALIZER);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "animal_spawner"), ModRecipes.ANIMAL_SPAWNER_SERIALIZER);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering"), ModRecipes.OFFERING_SERIALIZER);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "tree_ritual"), ModRecipes.TREE_RITUAL_SERIALIZER);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar"), ModRecipes.ALTAR_SERIALIZER);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "animal_spawner"), ModRecipes.ANIMAL_SPAWNER_SERIALIZER);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "offering"), ModRecipes.OFFERING_SERIALIZER);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "tree_ritual"), ModRecipes.TREE_RITUAL_SERIALIZER);
         });
 
         event.register(Registries.CREATIVE_MODE_TAB, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "tab"), CreativeModeTab.builder()
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "tab"), CreativeModeTab.builder()
                 .title(Component.translatable("item_group." + NaturesAura.MOD_ID + ".tab"))
                 .icon(() -> new ItemStack(ModItems.GOLD_LEAF))
                 .displayItems((params, output) -> {
@@ -350,20 +350,20 @@ public final class ModRegistry {
         });
 
         event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_chunk"), NaturesAuraAPI.AURA_CHUNK_ATTACHMENT);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_chunk"), NaturesAuraAPI.AURA_CHUNK_ATTACHMENT);
         });
 
         event.register(Registries.DATA_COMPONENT_TYPE, h -> {
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "multiblock_maker_data"), ItemMultiblockMaker.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_data"), ItemAuraContainer.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "dropped_item_data"), BlockEntityImpl.DroppedItemData.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "ender_crate_data"), BlockEnderCrate.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_bottle_data"), ItemAuraBottle.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "break_prevention_data"), ItemBreakPrevention.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "color_changer_data"), ItemColorChanger.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "effect_powder_data"), ItemEffectPowder.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "shockwave_creator_data"), ItemShockwaveCreator.Data.TYPE);
-            h.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "disableable_tool_data"), Helper.DisableableToolData.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "multiblock_maker_data"), ItemMultiblockMaker.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_data"), ItemAuraContainer.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "dropped_item_data"), BlockEntityImpl.DroppedItemData.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "ender_crate_data"), BlockEnderCrate.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_bottle_data"), ItemAuraBottle.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "break_prevention_data"), ItemBreakPrevention.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "color_changer_data"), ItemColorChanger.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "effect_powder_data"), ItemEffectPowder.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "shockwave_creator_data"), ItemShockwaveCreator.Data.TYPE);
+            h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "disableable_tool_data"), Helper.DisableableToolData.TYPE);
         });
     }
 
@@ -405,7 +405,7 @@ public final class ModRegistry {
     @SafeVarargs
     private static <T> void registerAll(RegisterEvent.RegisterHelper<T> helper, T... items) {
         for (var item : items)
-            helper.register(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, ((IModItem) item).getBaseName()), item);
+            helper.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, ((IModItem) item).getBaseName()), item);
     }
 
     @EventBusSubscriber(value = Dist.CLIENT)

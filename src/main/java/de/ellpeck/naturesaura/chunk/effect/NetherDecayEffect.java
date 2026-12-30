@@ -9,7 +9,7 @@ import de.ellpeck.naturesaura.api.aura.type.IAuraType;
 import de.ellpeck.naturesaura.chunk.AuraChunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 
 public class NetherDecayEffect implements IDrainSpotEffect {
 
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "nether_decay");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "nether_decay");
 
     private int amount;
     private int dist;
@@ -98,7 +98,7 @@ public class NetherDecayEffect implements IDrainSpotEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return NetherDecayEffect.NAME;
     }
 

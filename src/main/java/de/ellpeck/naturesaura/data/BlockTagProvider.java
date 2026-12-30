@@ -7,7 +7,7 @@ import de.ellpeck.naturesaura.reg.IAxeBreakable;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -21,10 +21,10 @@ import java.util.concurrent.CompletableFuture;
 
 public class BlockTagProvider extends BlockTagsProvider {
 
-    public static final TagKey<Block> ALTAR_WOOD = BlockTags.create(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_wood"));
-    public static final TagKey<Block> ALTAR_STONE = BlockTags.create(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_stone"));
-    public static final TagKey<Block> ALTAR_GOLD_BRICK = BlockTags.create(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_gold_brick"));
-    public static final TagKey<Block> ALTAR_FANCY_BRICK = BlockTags.create(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_fancy_brick"));
+    public static final TagKey<Block> ALTAR_WOOD = BlockTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_wood"));
+    public static final TagKey<Block> ALTAR_STONE = BlockTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_stone"));
+    public static final TagKey<Block> ALTAR_GOLD_BRICK = BlockTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_gold_brick"));
+    public static final TagKey<Block> ALTAR_FANCY_BRICK = BlockTags.create(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "altar_fancy_brick"));
 
     public BlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
         super(output, lookupProvider, NaturesAura.MOD_ID, existingFileHelper);

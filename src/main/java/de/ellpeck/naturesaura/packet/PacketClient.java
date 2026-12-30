@@ -12,7 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -23,7 +23,7 @@ import java.util.ArrayList;
 
 public record PacketClient(int packetType, CompoundTag data) implements CustomPacketPayload {
 
-    public static final Type<PacketClient> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "client"));
+    public static final Type<PacketClient> TYPE = new Type<>(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "client"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketClient> CODEC = StreamCodec.composite(
         ByteBufCodecs.INT, PacketClient::packetType,
         ByteBufCodecs.COMPOUND_TAG, PacketClient::data,
@@ -40,7 +40,7 @@ public record PacketClient(int packetType, CompoundTag data) implements CustomPa
         if (mc.level != null) {
             switch (message.packetType) {
                 case 0: // dimension rail visualization
-                    var goalDim = ResourceLocation.parse(message.data.getString("dim"));
+                    var goalDim = Identifier.parse(message.data.getString("dim"));
                     var goalPos = BlockPos.of(message.data.getLong("pos"));
                     ItemRangeVisualizer.visualize(mc.player, ItemRangeVisualizer.VISUALIZED_RAILS, goalDim, goalPos);
                     break;

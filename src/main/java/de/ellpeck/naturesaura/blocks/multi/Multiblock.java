@@ -5,7 +5,7 @@ import de.ellpeck.naturesaura.api.multiblock.IMultiblock;
 import de.ellpeck.naturesaura.api.multiblock.Matcher;
 import de.ellpeck.naturesaura.compat.patchouli.PatchouliCompat;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +16,7 @@ import java.util.function.BiFunction;
 
 public class Multiblock implements IMultiblock {
 
-    private final ResourceLocation name;
+    private final Identifier name;
     private final Map<BlockPos, Matcher> matchers = new HashMap<>();
     private final int width;
     private final int height;
@@ -26,7 +26,7 @@ public class Multiblock implements IMultiblock {
     private final int zOffset;
     private final char[][][] rawPattern;
 
-    public Multiblock(ResourceLocation name, String[][] pattern, Object... rawMatchers) {
+    public Multiblock(Identifier name, String[][] pattern, Object... rawMatchers) {
         this.name = name;
 
         var width = -1;
@@ -136,7 +136,7 @@ public class Multiblock implements IMultiblock {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return this.name;
     }
 

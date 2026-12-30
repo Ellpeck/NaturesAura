@@ -2,11 +2,11 @@ package de.ellpeck.naturesaura;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.type.BasicAuraType;
-import de.ellpeck.naturesaura.api.misc.WeightedOre;
 import de.ellpeck.naturesaura.chunk.effect.OreSpawnEffect;
 import de.ellpeck.naturesaura.chunk.effect.PlantBoostEffect;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.random.Weighted;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 
@@ -173,8 +173,8 @@ public final class ModConfig {
         try {
             for (var s : this.auraTypeOverrides.get()) {
                 var split = s.split("->");
-                var dim = ResourceLocation.parse(split[0]);
-                var type = Objects.requireNonNull((BasicAuraType) NaturesAuraAPI.AURA_TYPES.get(ResourceLocation.parse(split[1])), "type");
+                var dim = Identifier.parse(split[0]);
+                var type = Objects.requireNonNull((BasicAuraType) NaturesAuraAPI.AURA_TYPES.get(Identifier.parse(split[1])), "type");
                 type.addDimensionType(dim);
             }
         } catch (Exception e) {
@@ -184,13 +184,13 @@ public final class ModConfig {
         try {
             for (var s : this.additionalOres.get()) {
                 var split = s.split("->");
-                var ore = new WeightedOre(ResourceLocation.parse(split[0]), Integer.parseInt(split[1]));
+                var ore = new Weighted<>(Identifier.parse(split[0]), Integer.parseInt(split[1]));
                 var dimension = split[2];
                 if ("nether".equalsIgnoreCase(dimension)) {
-                    NaturesAuraAPI.NETHER_ORES.removeIf(o -> o.tag.equals(ore.tag));
+                    NaturesAuraAPI.NETHER_ORES.removeIf(o -> o.value().equals(ore.value()));
                     NaturesAuraAPI.NETHER_ORES.add(ore);
                 } else if ("overworld".equalsIgnoreCase(dimension)) {
-                    NaturesAuraAPI.OVERWORLD_ORES.removeIf(o -> o.tag.equals(ore.tag));
+                    NaturesAuraAPI.OVERWORLD_ORES.removeIf(o -> o.value().equals(ore.value()));
                     NaturesAuraAPI.OVERWORLD_ORES.add(ore);
                 } else {
                     throw new IllegalArgumentException(dimension);
@@ -209,7 +209,7 @@ public final class ModConfig {
 
         try {
             for (var s : this.plantBoostExceptions.get())
-                PlantBoostEffect.EXCEPTIONS.add(Objects.requireNonNull(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(s))));
+                PlantBoostEffect.EXCEPTIONS.add(Objects.requireNonNull(BuiltInRegistries.BLOCK.get(Identifier.parse(s))));
         } catch (Exception e) {
             NaturesAura.LOGGER.warn("Error parsing plantBoostExceptions", e);
 
@@ -218,7 +218,7 @@ public final class ModConfig {
         try {
             for (var s : this.additionalProjectiles.get()) {
                 var split = s.split("->");
-                var name = ResourceLocation.parse(split[0]);
+                var name = Identifier.parse(split[0]);
                 var type = Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.get(name));
                 var amount = Integer.parseInt(split[1]);
                 NaturesAuraAPI.PROJECTILE_GENERATIONS.put(type, amount);

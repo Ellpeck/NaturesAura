@@ -2,7 +2,7 @@ package de.ellpeck.naturesaura.api.aura.type;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import java.util.HashSet;
@@ -10,17 +10,17 @@ import java.util.Set;
 
 public class BasicAuraType implements IAuraType {
 
-    private final ResourceLocation name;
+    private final Identifier name;
     private final int color;
     private final int priority;
-    private final Set<ResourceLocation> dimensions = new HashSet<>();
+    private final Set<Identifier> dimensions = new HashSet<>();
 
-    public BasicAuraType(ResourceLocation name, ResourceKey<Level> dimension, int color, int priority) {
+    public BasicAuraType(Identifier name, ResourceKey<Level> dimension, int color, int priority) {
         this.name = name;
         this.color = color;
         this.priority = priority;
         if (dimension != null)
-            this.dimensions.add(dimension.location());
+            this.dimensions.add(dimension.identifier());
     }
 
     public BasicAuraType register() {
@@ -29,13 +29,13 @@ public class BasicAuraType implements IAuraType {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return this.name;
     }
 
     @Override
     public boolean isPresentInLevel(Level level) {
-        return this.dimensions.isEmpty() || this.dimensions.contains(level.dimension().location());
+        return this.dimensions.isEmpty() || this.dimensions.contains(level.dimension().identifier());
     }
 
     @Override
@@ -48,7 +48,7 @@ public class BasicAuraType implements IAuraType {
         return this.priority;
     }
 
-    public void addDimensionType(ResourceLocation type) {
+    public void addDimensionType(Identifier type) {
         this.dimensions.add(type);
     }
 }

@@ -11,7 +11,7 @@ import de.ellpeck.naturesaura.chunk.AuraChunk;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +28,7 @@ import java.util.Set;
 public class PlantBoostEffect implements IDrainSpotEffect {
 
     public static final Set<Block> EXCEPTIONS = new HashSet<>(List.of(Blocks.GRASS_BLOCK, Blocks.MOSS_BLOCK, Blocks.GLOW_LICHEN, Blocks.SMALL_DRIPLEAF, Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM, Blocks.PINK_PETALS, Blocks.AZALEA, Blocks.FLOWERING_AZALEA));
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "plant_boost");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "plant_boost");
 
     private int amount;
     private int dist;
@@ -103,7 +103,7 @@ public class PlantBoostEffect implements IDrainSpotEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return PlantBoostEffect.NAME;
     }
 

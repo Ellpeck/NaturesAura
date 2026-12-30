@@ -9,7 +9,7 @@ import de.ellpeck.naturesaura.chunk.AuraChunk;
 import de.ellpeck.naturesaura.potion.ModPotions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +22,7 @@ import net.minecraft.world.phys.AABB;
 
 public class BreathlessEffect implements IDrainSpotEffect {
 
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "breathless");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "breathless");
 
     private int amp;
     private AABB bb;
@@ -72,7 +72,7 @@ public class BreathlessEffect implements IDrainSpotEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return BreathlessEffect.NAME;
     }
 

@@ -16,7 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -230,7 +230,7 @@ public class AuraChunk implements IAuraChunk {
         return ret;
     }
 
-    public void getActiveEffectIcons(Player player, Map<ResourceLocation, Tuple<ItemStack, Boolean>> icons) {
+    public void getActiveEffectIcons(Player player, Map<Identifier, Tuple<ItemStack, Boolean>> icons) {
         for (var effect : this.effects) {
             var alreadyThere = icons.get(effect.getName());
             if (alreadyThere != null && alreadyThere.getB())

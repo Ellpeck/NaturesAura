@@ -3,10 +3,11 @@ package de.ellpeck.naturesaura.api.aura.chunk;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -17,7 +18,7 @@ import java.util.function.BiConsumer;
  * <p>
  * It is not intended for API users to create custom implementation of this class.
  */
-public interface IAuraChunk extends INBTSerializable<CompoundTag> {
+public interface IAuraChunk extends ValueIOSerializable {
 
     /**
      * The default amount of Aura that a chunk has stored
@@ -170,19 +171,16 @@ public interface IAuraChunk extends INBTSerializable<CompoundTag> {
             this.pos = pos;
         }
 
-        public DrainSpot(CompoundTag tag) {
-            this(BlockPos.of(tag.getLong("pos")), tag.getInt("amount"));
-            if (tag.contains("original_spread_pos"))
-                this.originalSpreadPos = BlockPos.of(tag.getLong("original_spread_pos"));
+        public DrainSpot(ValueInput input) {
+            this(BlockPos.of(input.getLongOr("pos", 0)), input.getIntOr("amount", 0));
+            input.getLong("original_spread_pos").ifPresent(aLong -> this.originalSpreadPos = BlockPos.of(aLong));
         }
 
-        public CompoundTag serializeNBT() {
-            var ret = new CompoundTag();
-            ret.putLong("pos", this.pos.asLong());
-            ret.putInt("amount", this.intValue());
+        public void serialize(ValueOutput output) {
+            output.putLong("pos", this.pos.asLong());
+            output.putInt("amount", this.intValue());
             if (this.originalSpreadPos != null)
-                ret.putLong("original_spread_pos", this.originalSpreadPos.asLong());
-            return ret;
+                output.putLong("original_spread_pos", this.originalSpreadPos.asLong());
         }
 
     }

@@ -1,7 +1,7 @@
 package de.ellpeck.naturesaura.api.multiblock;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 import java.util.Map;
@@ -17,7 +17,7 @@ public interface IMultiblock {
 
     char getChar(BlockPos offset);
 
-    ResourceLocation getName();
+    Identifier getName();
 
     Map<BlockPos, Matcher> getMatchers();
 

@@ -7,14 +7,14 @@ import de.ellpeck.naturesaura.api.aura.type.IAuraType;
 import de.ellpeck.naturesaura.chunk.AuraChunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public class SpreadEffect implements IDrainSpotEffect {
 
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "spread");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "spread");
 
     @Override
     public void update(Level level, LevelChunk chunk, IAuraChunk auraChunk, BlockPos pos, Integer spot, AuraChunk.DrainSpot actualSpot) {
@@ -72,7 +72,7 @@ public class SpreadEffect implements IDrainSpotEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return SpreadEffect.NAME;
     }
 }

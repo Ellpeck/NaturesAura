@@ -5,14 +5,14 @@ import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.player.Player;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.Identifier;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import quarris.enchantability.api.enchants.AbstractEnchantEffect;
 
 public class EnchantibilityAuraMending extends AbstractEnchantEffect {
 
-    public static final ResourceLocation RES = new ResourceLocation(NaturesAura.MOD_ID, "aura_mending");
+    public static final Identifier RES = new Identifier(NaturesAura.MOD_ID, "aura_mending");
 
     public EnchantibilityAuraMending(Player player, Enchantment enchantment, int level) {
         super(player, enchantment, level);
@@ -31,7 +31,7 @@ public class EnchantibilityAuraMending extends AbstractEnchantEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return RES;
     }
 }

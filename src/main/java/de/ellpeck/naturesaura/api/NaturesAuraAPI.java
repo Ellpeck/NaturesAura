@@ -10,13 +10,13 @@ import de.ellpeck.naturesaura.api.aura.type.BasicAuraType;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
 import de.ellpeck.naturesaura.api.misc.ILevelData;
 import de.ellpeck.naturesaura.api.misc.WeatherType;
-import de.ellpeck.naturesaura.api.misc.WeightedOre;
 import de.ellpeck.naturesaura.api.multiblock.IMultiblock;
 import de.ellpeck.naturesaura.api.multiblock.Matcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Tuple;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -51,31 +51,31 @@ public final class NaturesAuraAPI {
     /**
      * A map of all {@link IAuraType} instances which are types of Aura present in different types of levels. {@link BasicAuraType} instances can be easily registered using {@link BasicAuraType#register()}.
      */
-    public static final Map<ResourceLocation, IAuraType> AURA_TYPES = new HashMap<>();
-    public static final BasicAuraType TYPE_OVERWORLD = new BasicAuraType(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "overworld"), Level.OVERWORLD, 0x89cc37, 0).register();
-    public static final BasicAuraType TYPE_NETHER = new BasicAuraType(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "nether"), Level.NETHER, 0x871c0c, 0).register();
-    public static final BasicAuraType TYPE_END = new BasicAuraType(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "end"), Level.END, 0x302624, 0).register();
-    public static final BasicAuraType TYPE_OTHER = new BasicAuraType(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "other"), null, 0x2fa8a0, Integer.MIN_VALUE).register();
+    public static final Map<Identifier, IAuraType> AURA_TYPES = new HashMap<>();
+    public static final BasicAuraType TYPE_OVERWORLD = new BasicAuraType(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "overworld"), Level.OVERWORLD, 0x89cc37, 0).register();
+    public static final BasicAuraType TYPE_NETHER = new BasicAuraType(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "nether"), Level.NETHER, 0x871c0c, 0).register();
+    public static final BasicAuraType TYPE_END = new BasicAuraType(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "end"), Level.END, 0x302624, 0).register();
+    public static final BasicAuraType TYPE_OTHER = new BasicAuraType(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "other"), null, 0x2fa8a0, Integer.MIN_VALUE).register();
     /**
      * A map of all {@link IDrainSpotEffect} suppliers which are effects that happen passively at every spot that Aura has been drained from in the level. These effects include things like vegetational increase and natural decay. To register your own drain spot effects, just add a supplier for them to this map, and they will automatically be executed once a second for every drain spot currently loaded.
      */
-    public static final Map<ResourceLocation, Supplier<IDrainSpotEffect>> DRAIN_SPOT_EFFECTS = new HashMap<>();
+    public static final Map<Identifier, Supplier<IDrainSpotEffect>> DRAIN_SPOT_EFFECTS = new HashMap<>();
     /**
-     * A map of all effect powder type. The integer the effect is registered to is the color that the powder and its effect should have. To check if a powder is active in any given area, use {@link IInternalHooks#isEffectPowderActive(Level, BlockPos, ResourceLocation)}
+     * A map of all effect powder type. The integer the effect is registered to is the color that the powder and its effect should have. To check if a powder is active in any given area, use {@link IInternalHooks#isEffectPowderActive(Level, BlockPos, Identifier)}
      */
-    public static final Map<ResourceLocation, Integer> EFFECT_POWDERS = new HashMap<>();
+    public static final Map<Identifier, Integer> EFFECT_POWDERS = new HashMap<>();
     /**
      * A map of all {@link IMultiblock} objects which are multiblock structures that can easily be looped through and checked, and also easily created using the multiblock maker debug tool.
      */
-    public static final Map<ResourceLocation, IMultiblock> MULTIBLOCKS = new HashMap<>();
+    public static final Map<Identifier, IMultiblock> MULTIBLOCKS = new HashMap<>();
     /**
-     * A list of all {@link WeightedOre} objects that represent ores that can spawn inside of stone blocks in the overworld
+     * A list of all {@link Weighted<Identifier>} objects that contain tags of ores that can spawn inside of stone blocks in the overworld
      */
-    public static final List<WeightedOre> OVERWORLD_ORES = new ArrayList<>();
+    public static final List<Weighted<Identifier>> OVERWORLD_ORES = new ArrayList<>();
     /**
-     * A list of all {@link WeightedOre} objects that represent ores that can spawn inside netherrack blocks in the nether
+     * A list of all {@link Weighted<Identifier>} objects that contain tags of ores that can spawn inside netherrack blocks in the nether
      */
-    public static final List<WeightedOre> NETHER_ORES = new ArrayList<>();
+    public static final List<Weighted<Identifier>> NETHER_ORES = new ArrayList<>();
     /**
      * A map of all the entities' registry names to the amounts of aura they each generate in the projectile generator
      */
@@ -87,15 +87,15 @@ public final class NaturesAuraAPI {
     /**
      * The capability for any item that stores Aura in the form of an {@link IAuraContainer}
      */
-    public static final ItemCapability<IAuraContainer, Void> AURA_CONTAINER_ITEM_CAPABILITY = ItemCapability.createVoid(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "aura_container_item"), IAuraContainer.class);
+    public static final ItemCapability<IAuraContainer, Void> AURA_CONTAINER_ITEM_CAPABILITY = ItemCapability.createVoid(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "aura_container_item"), IAuraContainer.class);
     /**
      * The capability for any block that stores Aura in the form of an {@link IAuraContainer}
      */
-    public static final BlockCapability<IAuraContainer, Direction> AURA_CONTAINER_BLOCK_CAPABILITY = BlockCapability.create(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "aura_container_block"), IAuraContainer.class, Direction.class);
+    public static final BlockCapability<IAuraContainer, Direction> AURA_CONTAINER_BLOCK_CAPABILITY = BlockCapability.create(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "aura_container_block"), IAuraContainer.class, Direction.class);
     /**
      * The capability for any item that can be recharged from an Aura storage container like the Aura Cache in the form of {@link IAuraRecharge} by a player holding it in their hand
      */
-    public static final ItemCapability<IAuraRecharge, Void> AURA_RECHARGE_CAPABILITY = ItemCapability.createVoid(ResourceLocation.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "aura_recharge"), IAuraRecharge.class);
+    public static final ItemCapability<IAuraRecharge, Void> AURA_RECHARGE_CAPABILITY = ItemCapability.createVoid(Identifier.fromNamespaceAndPath(NaturesAuraAPI.MOD_ID, "aura_recharge"), IAuraRecharge.class);
     /**
      * The capability that any chunk in a level has to store Aura in it. As this is only applicable to chunks and all chunks in the level automatically get assigned this capability, using it directly is not necessary for addon developers. To retrieve this capability from any chunk, use the helper method {@link IAuraChunk#getAuraChunk(net.minecraft.world.level.Level, BlockPos)}.
      */
@@ -201,7 +201,7 @@ public final class NaturesAuraAPI {
          * @param rawMatchers Each char matcher in the form of the char followed by a matcher, either in the form of a Block, an BlockState or a {@link Matcher}, similar to the old way that crafting recipes work.
          * @return the multiblock instance
          */
-        IMultiblock createMultiblock(ResourceLocation name, String[][] pattern, Object... rawMatchers);
+        IMultiblock createMultiblock(Identifier name, String[][] pattern, Object... rawMatchers);
 
         /**
          * Get all the active effect powders in the given area and consume the position and the range that they have. To register a powder with the supplied name, use {@link #EFFECT_POWDERS}
@@ -211,17 +211,17 @@ public final class NaturesAuraAPI {
          * @param name  The registry name of the powder
          * @return A list of powders' positions and ranges
          */
-        List<Tuple<Vec3, Integer>> getActiveEffectPowders(Level level, AABB area, ResourceLocation name);
+        List<Tuple<Vec3, Integer>> getActiveEffectPowders(Level level, AABB area, Identifier name);
 
         /**
-         * Returns true if there is an effect powder entity active anywhere around the given position based on the radius it has. This is a shorthand function of {@link #getActiveEffectPowders(Level, net.minecraft.world.phys.AABB, ResourceLocation)} that returns true if the list is non-empty
+         * Returns true if there is an effect powder entity active anywhere around the given position based on the radius it has. This is a shorthand function of {@link #getActiveEffectPowders(Level, net.minecraft.world.phys.AABB, Identifier)} that returns true if the list is non-empty
          *
          * @param level The level
          * @param pos   The center position
          * @param name  The registry name of the powder
          * @return If the effect is currently inhibited by any inhibitors
          */
-        boolean isEffectPowderActive(Level level, BlockPos pos, ResourceLocation name);
+        boolean isEffectPowderActive(Level level, BlockPos pos, Identifier name);
 
         /**
          * @see IAuraChunk#getSpotsInArea(Level, BlockPos, int, BiConsumer)

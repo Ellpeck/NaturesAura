@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -40,7 +40,7 @@ import java.util.Set;
 public class OreSpawnEffect implements IDrainSpotEffect {
 
     public static final Set<BlockState> SPAWN_EXCEPTIONS = new HashSet<>();
-    public static final ResourceLocation NAME = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "ore_spawn");
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "ore_spawn");
 
     private int amount;
     private int dist;
@@ -157,7 +157,7 @@ public class OreSpawnEffect implements IDrainSpotEffect {
     }
 
     @Override
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return OreSpawnEffect.NAME;
     }
 

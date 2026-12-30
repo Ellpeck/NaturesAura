@@ -8,7 +8,7 @@ import de.ellpeck.naturesaura.blocks.multi.Multiblock;
 import de.ellpeck.naturesaura.chunk.AuraChunk;
 import de.ellpeck.naturesaura.misc.LevelData;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Player;
@@ -85,12 +85,12 @@ public class InternalHooks implements NaturesAuraAPI.IInternalHooks {
     }
 
     @Override
-    public IMultiblock createMultiblock(ResourceLocation name, String[][] pattern, Object... rawMatchers) {
+    public IMultiblock createMultiblock(Identifier name, String[][] pattern, Object... rawMatchers) {
         return new Multiblock(name, pattern, rawMatchers);
     }
 
     @Override
-    public List<Tuple<Vec3, Integer>> getActiveEffectPowders(Level level, AABB area, ResourceLocation name) {
+    public List<Tuple<Vec3, Integer>> getActiveEffectPowders(Level level, AABB area, Identifier name) {
         List<Tuple<Vec3, Integer>> found = new ArrayList<>();
         for (var powder : ((LevelData) ILevelData.getLevelData(level)).effectPowders.get(name))
             if (area.contains(powder.getA()))
@@ -99,7 +99,7 @@ public class InternalHooks implements NaturesAuraAPI.IInternalHooks {
     }
 
     @Override
-    public boolean isEffectPowderActive(Level level, BlockPos pos, ResourceLocation name) {
+    public boolean isEffectPowderActive(Level level, BlockPos pos, Identifier name) {
         var posVec = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         var powders = this.getActiveEffectPowders(level, new AABB(pos).inflate(64), name);
         for (var powder : powders) {

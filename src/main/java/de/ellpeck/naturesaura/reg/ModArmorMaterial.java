@@ -5,7 +5,7 @@ import de.ellpeck.naturesaura.items.ModItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
@@ -27,7 +27,7 @@ public enum ModArmorMaterial {
 
     ModArmorMaterial(String nameIn, int maxDamageFactor, int[] damageReductionAmountsIn, int enchantabilityIn, Holder<SoundEvent> equipSoundIn, float toughness, float knockbackResistance, Supplier<Ingredient> repairMaterialSupplier) {
         this.maxDamageFactor = maxDamageFactor;
-        var res = ResourceLocation.parse(nameIn);
+        var res = Identifier.parse(nameIn);
         var defense = new EnumMap<ArmorItem.Type, Integer>(ArmorItem.Type.class);
         defense.put(ArmorItem.Type.BOOTS, damageReductionAmountsIn[0]);
         defense.put(ArmorItem.Type.LEGGINGS, damageReductionAmountsIn[1]);

@@ -20,7 +20,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -220,7 +220,7 @@ public final class Helper {
 
     public static BlockState getStateFromString(String raw) {
         var split = raw.split("\\[");
-        var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(split[0]));
+        var block = BuiltInRegistries.BLOCK.get(Identifier.parse(split[0]));
         if (block != null) {
             var state = block.defaultBlockState();
             if (split.length > 1) {
@@ -248,7 +248,7 @@ public final class Helper {
         return null;
     }
 
-    public static void addAdvancement(Player player, ResourceLocation advancement, String criterion) {
+    public static void addAdvancement(Player player, Identifier advancement, String criterion) {
         if (!(player instanceof ServerPlayer playerMp))
             return;
         var adv = playerMp.level().getServer().getAdvancements().get(advancement);
@@ -289,7 +289,7 @@ public final class Helper {
         for (var entry : clazz.getFields()) {
             if (!Modifier.isStatic(entry.getModifiers()))
                 continue;
-            var location = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, entry.getName().toLowerCase(Locale.ROOT));
+            var location = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, entry.getName().toLowerCase(Locale.ROOT));
             if (!registry.containsKey(location)) {
                 NaturesAura.LOGGER.fatal("Couldn't find entry named " + location + " in registry");
                 continue;

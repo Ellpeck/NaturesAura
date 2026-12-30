@@ -6,7 +6,7 @@ import de.ellpeck.naturesaura.data.ItemTagProvider;
 import de.ellpeck.naturesaura.items.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -67,7 +67,7 @@ public class CuriosCompat implements ICompat {
     @Override
     public void addItemTags(ItemTagProvider provider) {
         for (var entry : CuriosCompat.TYPES.entrySet()) {
-            var tag = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", entry.getValue()));
+            var tag = ItemTags.create(Identifier.fromNamespaceAndPath("curios", entry.getValue()));
             provider.tag(tag).add(entry.getKey());
         }
     }

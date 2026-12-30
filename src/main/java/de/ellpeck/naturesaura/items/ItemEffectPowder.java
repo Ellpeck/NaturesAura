@@ -9,7 +9,7 @@ import de.ellpeck.naturesaura.reg.ICustomCreativeTab;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -25,16 +25,16 @@ public class ItemEffectPowder extends ItemImpl implements IColorProvidingItem, I
         super("effect_powder");
     }
 
-    public static ResourceLocation getEffect(ItemStack stack) {
+    public static Identifier getEffect(ItemStack stack) {
         if (!stack.has(Data.TYPE))
             return null;
         var effect = stack.get(Data.TYPE).effect;
         if (effect.isEmpty())
             return null;
-        return ResourceLocation.parse(effect);
+        return Identifier.parse(effect);
     }
 
-    public static ItemStack setEffect(ItemStack stack, ResourceLocation effect) {
+    public static ItemStack setEffect(ItemStack stack, Identifier effect) {
         stack.set(Data.TYPE, new Data(effect != null ? effect.toString() : ""));
         return stack;
     }

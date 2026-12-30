@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.api.distmarker.Dist;
@@ -32,10 +32,10 @@ import java.util.stream.Collectors;
 
 public class PatchouliCompat implements ICompat {
 
-    public static final ResourceLocation BOOK = ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "book");
-    private static final Map<ResourceLocation, IMultiblock> MULTIBLOCKS = new HashMap<>();
+    public static final Identifier BOOK = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "book");
+    private static final Map<Identifier, IMultiblock> MULTIBLOCKS = new HashMap<>();
 
-    public static void addPatchouliMultiblock(ResourceLocation name, String[][] pattern, Object... rawMatchers) {
+    public static void addPatchouliMultiblock(Identifier name, String[][] pattern, Object... rawMatchers) {
         for (var i = 1; i < rawMatchers.length; i += 2) {
             if (rawMatchers[i] instanceof Matcher matcher) {
                 var check = matcher.check();
@@ -52,8 +52,8 @@ public class PatchouliCompat implements ICompat {
     @SuppressWarnings("unchecked")
     public static <T extends Recipe<?>> T getRecipe(String type, String name) {
         var manager = Minecraft.getInstance().level.getRecipeManager();
-        var res = ResourceLocation.parse(name);
-        var pre = ResourceLocation.fromNamespaceAndPath(res.getNamespace(), type + "/" + res.getPath());
+        var res = Identifier.parse(name);
+        var pre = Identifier.fromNamespaceAndPath(res.getNamespace(), type + "/" + res.getPath());
         var holder = manager.byKey(pre).orElse(null);
         return holder != null ? (T) holder.value() : null;
     }

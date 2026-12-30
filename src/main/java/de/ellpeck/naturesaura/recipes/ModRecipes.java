@@ -2,9 +2,9 @@ package de.ellpeck.naturesaura.recipes;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.misc.WeatherType;
-import de.ellpeck.naturesaura.api.misc.WeightedOre;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -110,9 +110,9 @@ public final class ModRecipes {
         NaturesAuraAPI.WEATHER_CHANGER_CONVERSIONS.put(new ItemStack(Items.FIRE_CHARGE), WeatherType.THUNDERSTORM);
     }
 
-    private static void ore(List<WeightedOre> list, String name, int weight) {
-        var res = ResourceLocation.fromNamespaceAndPath("c", name);
-        list.add(new WeightedOre(res, weight));
+    private static void ore(List<Weighted<Identifier>> list, String name, int weight) {
+        var res = Identifier.fromNamespaceAndPath("c", name);
+        list.add(new Weighted<>(res, weight));
     }
 
     public static class RecipeType<T extends Recipe<?>> implements net.minecraft.world.item.crafting.RecipeType<T> {

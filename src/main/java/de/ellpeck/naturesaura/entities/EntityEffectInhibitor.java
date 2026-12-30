@@ -12,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +30,7 @@ public class EntityEffectInhibitor extends Entity implements IVisualizable {
     private static final EntityDataAccessor<String> INHIBITED_EFFECT = SynchedEntityData.defineId(EntityEffectInhibitor.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(EntityEffectInhibitor.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AMOUNT = SynchedEntityData.defineId(EntityEffectInhibitor.class, EntityDataSerializers.INT);
-    private ResourceLocation lastEffect;
+    private Identifier lastEffect;
     private boolean powderListDirty;
 
     @OnlyIn(Dist.CLIENT)
@@ -108,7 +108,7 @@ public class EntityEffectInhibitor extends Entity implements IVisualizable {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        this.setInhibitedEffect(ResourceLocation.parse(compound.getString("effect")));
+        this.setInhibitedEffect(Identifier.parse(compound.getString("effect")));
         this.setColor(compound.getInt("color"));
         this.setAmount(compound.contains("amount") ? compound.getInt("amount") : 24);
     }
@@ -152,14 +152,14 @@ public class EntityEffectInhibitor extends Entity implements IVisualizable {
         return ItemEffectPowder.setEffect(new ItemStack(ModItems.EFFECT_POWDER, this.getAmount()), this.getInhibitedEffect());
     }
 
-    public ResourceLocation getInhibitedEffect() {
+    public Identifier getInhibitedEffect() {
         var effect = this.entityData.get(EntityEffectInhibitor.INHIBITED_EFFECT);
         if (effect == null || effect.isEmpty())
             return null;
-        return ResourceLocation.parse(effect);
+        return Identifier.parse(effect);
     }
 
-    public void setInhibitedEffect(ResourceLocation effect) {
+    public void setInhibitedEffect(Identifier effect) {
         this.entityData.set(EntityEffectInhibitor.INHIBITED_EFFECT, effect != null ? effect.toString() : "");
     }
 
@@ -191,7 +191,7 @@ public class EntityEffectInhibitor extends Entity implements IVisualizable {
         return this.getColor();
     }
 
-    private void updatePowderListStatus(ResourceLocation inhibitedEffect) {
+    private void updatePowderListStatus(Identifier inhibitedEffect) {
         var powders = ((LevelData) ILevelData.getLevelData(this.level())).effectPowders;
         if (this.lastEffect != null) {
             var oldList = powders.get(this.lastEffect);

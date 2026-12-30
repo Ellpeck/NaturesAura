@@ -24,7 +24,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.fml.ModContainer;
@@ -44,12 +44,12 @@ public class ClientProxy implements IProxy {
         NeoForge.EVENT_BUS.register(new ClientEvents());
         Compat.setupClient();
 
-        ItemProperties.register(ModItems.COLOR_CHANGER, ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "fill_mode"),
+        ItemProperties.register(ModItems.COLOR_CHANGER, Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "fill_mode"),
             (stack, level, entity, i) -> ItemColorChanger.isFillMode(stack) ? 1 : 0);
-        ItemProperties.register(ModItems.COLOR_CHANGER, ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "has_color"),
+        ItemProperties.register(ModItems.COLOR_CHANGER, Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "has_color"),
             (stack, level, entity, i) -> ItemColorChanger.getStoredColor(stack) != null ? 1 : 0);
         for (var item : new Item[]{ModItems.SKY_AXE, ModItems.DEPTH_PICKAXE, ModItems.DEPTH_AXE}) {
-            ItemProperties.register(item, ResourceLocation.fromNamespaceAndPath(NaturesAura.MOD_ID, "enabled"),
+            ItemProperties.register(item, Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "enabled"),
                 (stack, level, entity, i) -> Helper.isToolEnabled(stack) ? 1 : 0);
         }
     }

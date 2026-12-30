@@ -6,7 +6,7 @@ import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.render.IVisualizable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -21,9 +21,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 public class ItemRangeVisualizer extends ItemImpl {
 
-    public static final ListMultimap<ResourceLocation, BlockPos> VISUALIZED_BLOCKS = ArrayListMultimap.create();
-    public static final ListMultimap<ResourceLocation, Entity> VISUALIZED_ENTITIES = ArrayListMultimap.create();
-    public static final ListMultimap<ResourceLocation, BlockPos> VISUALIZED_RAILS = ArrayListMultimap.create();
+    public static final ListMultimap<Identifier, BlockPos> VISUALIZED_BLOCKS = ArrayListMultimap.create();
+    public static final ListMultimap<Identifier, Entity> VISUALIZED_ENTITIES = ArrayListMultimap.create();
+    public static final ListMultimap<Identifier, BlockPos> VISUALIZED_RAILS = ArrayListMultimap.create();
 
     public ItemRangeVisualizer() {
         super("range_visualizer", new Properties().stacksTo(1));
@@ -39,7 +39,7 @@ public class ItemRangeVisualizer extends ItemImpl {
             ItemRangeVisualizer.VISUALIZED_RAILS.clear();
     }
 
-    public static <T> void visualize(Player player, ListMultimap<ResourceLocation, T> map, ResourceLocation dim, T value) {
+    public static <T> void visualize(Player player, ListMultimap<Identifier, T> map, Identifier dim, T value) {
         if (map.containsEntry(dim, value)) {
             map.remove(dim, value);
             player.displayClientMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".range_visualizer.end"), true);

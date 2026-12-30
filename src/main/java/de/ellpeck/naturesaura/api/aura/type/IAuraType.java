@@ -1,7 +1,7 @@
 package de.ellpeck.naturesaura.api.aura.type;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 public interface IAuraType {
@@ -14,7 +14,7 @@ public interface IAuraType {
         return highestType;
     }
 
-    ResourceLocation getName();
+    Identifier getName();
 
     boolean isPresentInLevel(Level level);
 

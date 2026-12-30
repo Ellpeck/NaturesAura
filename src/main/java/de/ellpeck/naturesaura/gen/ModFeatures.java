@@ -6,7 +6,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -26,13 +26,13 @@ public final class ModFeatures {
 
     public static final class Configured {
 
-        public static final ResourceKey<ConfiguredFeature<?, ?>> ANCIENT_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":ancient_tree"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> NETHER_WART_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":nether_wart_mushroom"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> AURA_BLOOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":aura_bloom"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> AURA_CACTUS = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":aura_cactus"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> WARPED_AURA_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":warped_aura_mushroom"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> CRIMSON_AURA_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":crimson_aura_mushroom"));
-        public static final ResourceKey<ConfiguredFeature<?, ?>> AURA_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":aura_mushroom"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> ANCIENT_TREE = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":ancient_tree"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> NETHER_WART_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":nether_wart_mushroom"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> AURA_BLOOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":aura_bloom"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> AURA_CACTUS = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":aura_cactus"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> WARPED_AURA_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":warped_aura_mushroom"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> CRIMSON_AURA_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":crimson_aura_mushroom"));
+        public static final ResourceKey<ConfiguredFeature<?, ?>> AURA_MUSHROOM = ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":aura_mushroom"));
 
         public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
             FeatureUtils.register(context, ModFeatures.Configured.AURA_BLOOM, ModFeatures.AURA_BLOOM, NoneFeatureConfiguration.INSTANCE);
@@ -49,11 +49,11 @@ public final class ModFeatures {
 
     public static final class Placed {
 
-        public static final ResourceKey<PlacedFeature> AURA_BLOOM = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":aura_bloom"));
-        public static final ResourceKey<PlacedFeature> AURA_CACTUS = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":aura_cactus"));
-        public static final ResourceKey<PlacedFeature> WARPED_AURA_MUSHROOM = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":warped_aura_mushroom"));
-        public static final ResourceKey<PlacedFeature> CRIMSON_AURA_MUSHROOM = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":crimson_aura_mushroom"));
-        public static final ResourceKey<PlacedFeature> AURA_MUSHROOM = ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse(NaturesAura.MOD_ID + ":aura_mushroom"));
+        public static final ResourceKey<PlacedFeature> AURA_BLOOM = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":aura_bloom"));
+        public static final ResourceKey<PlacedFeature> AURA_CACTUS = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":aura_cactus"));
+        public static final ResourceKey<PlacedFeature> WARPED_AURA_MUSHROOM = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":warped_aura_mushroom"));
+        public static final ResourceKey<PlacedFeature> CRIMSON_AURA_MUSHROOM = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":crimson_aura_mushroom"));
+        public static final ResourceKey<PlacedFeature> AURA_MUSHROOM = ResourceKey.create(Registries.PLACED_FEATURE, Identifier.parse(NaturesAura.MOD_ID + ":aura_mushroom"));
 
         public static void bootstrap(BootstrapContext<PlacedFeature> context) {
             var holdergetter = context.lookup(Registries.CONFIGURED_FEATURE);

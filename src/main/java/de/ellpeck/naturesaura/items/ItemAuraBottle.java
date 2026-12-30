@@ -14,7 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.FastColor;
@@ -86,7 +86,7 @@ public class ItemAuraBottle extends ItemImpl implements IColorProvidingItem, ICu
         var type = stack.get(Data.TYPE).auraType;
         if (type.isEmpty())
             return NaturesAuraAPI.TYPE_OTHER;
-        return NaturesAuraAPI.AURA_TYPES.get(ResourceLocation.parse(type));
+        return NaturesAuraAPI.AURA_TYPES.get(Identifier.parse(type));
     }
 
     public static ItemStack setType(ItemStack stack, IAuraType type) {
