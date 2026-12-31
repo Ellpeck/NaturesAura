@@ -1,13 +1,10 @@
 package de.ellpeck.naturesaura.blocks;
 
-import com.mojang.serialization.MapCodec;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
-import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.gen.ModFeatures;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
-import de.ellpeck.naturesaura.reg.ICustomItemModel;
 import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.reg.ModRegistry;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +19,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.EventHooks;
 
-public class BlockAncientSapling extends BushBlock implements BonemealableBlock, IModItem, ICustomBlockState, ICustomItemModel {
+public class BlockAncientSapling extends BushBlock implements BonemealableBlock, IModItem, ICustomBlockState {
 
     protected static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 12.0D, 14.0D);
 
@@ -32,15 +29,13 @@ public class BlockAncientSapling extends BushBlock implements BonemealableBlock,
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter levelIn, BlockPos pos, CollisionContext context) {
         return BlockAncientSapling.SHAPE;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             super.randomTick(state, level, pos, random);
 
             if (level.getLightEmission(pos.above()) >= 9 && random.nextInt(7) == 0)
@@ -65,7 +60,7 @@ public class BlockAncientSapling extends BushBlock implements BonemealableBlock,
 
     @Override
     public boolean isBonemealSuccess(Level level, RandomSource rand, BlockPos pos, BlockState state) {
-        return level.random.nextFloat() < 0.45F;
+        return level.getRandom().nextFloat() < 0.45F;
     }
 
     @Override
@@ -75,25 +70,15 @@ public class BlockAncientSapling extends BushBlock implements BonemealableBlock,
         } else {
             var event = EventHooks.fireBlockGrowFeature(level, rand, pos, null);
             if (!event.isCanceled()) {
-                var registry = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
-                registry.getHolderOrThrow(ModFeatures.Configured.ANCIENT_TREE).value().place(level, level.getChunkSource().getGenerator(), rand, pos);
+                var registry = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
+                registry.get(ModFeatures.Configured.ANCIENT_TREE).orElseThrow().value().place(level, level.getChunkSource().getGenerator(), rand, pos);
             }
         }
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cross(this.getBaseName(), generator.modLoc("block/" + this.getBaseName())).renderType("cutout_mipped"));
-    }
-
-    @Override
-    public void generateCustomItemModel(ModelProvider generator) {
-        generator.withExistingParent(this.getBaseName(), "item/generated").texture("layer0", "block/" + this.getBaseName());
-    }
-
-    @Override
-    protected MapCodec<? extends BushBlock> codec() {
-        return null;
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createPlantWithDefaultItem(this, ModBlocks.POTTED_ANCIENT_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
     }
 
 }

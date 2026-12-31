@@ -1,10 +1,10 @@
 package de.ellpeck.naturesaura.blocks;
 
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.IAxeBreakable;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.reg.ModRegistry;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
@@ -25,7 +25,7 @@ public class BlockAncientLog extends RotatedPillarBlock implements IModItem, ICu
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.logBlock(this);
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.woodProvider(this).logWithHorizontal(this);
     }
 }

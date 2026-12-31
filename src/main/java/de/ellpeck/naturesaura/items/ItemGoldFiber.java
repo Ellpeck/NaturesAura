@@ -1,19 +1,19 @@
 package de.ellpeck.naturesaura.items;
 
 import de.ellpeck.naturesaura.blocks.BlockGoldenLeaves;
-import de.ellpeck.naturesaura.reg.IColorProvidingItem;
+import de.ellpeck.naturesaura.reg.ITintedItem;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 
-public class ItemGoldFiber extends ItemImpl implements IColorProvidingItem {
+public class ItemGoldFiber extends ItemImpl implements ITintedItem {
 
     public ItemGoldFiber() {
         super("gold_fiber");
     }
 
     @Override
-    public ItemColor getItemColor() {
+    public ItemColor getTintSource() {
         return (stack, tintIndex) -> 0xFFF2FF00;
     }
 

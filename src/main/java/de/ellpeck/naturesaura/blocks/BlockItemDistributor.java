@@ -1,9 +1,10 @@
 package de.ellpeck.naturesaura.blocks;
 
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityItemDistributor;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -23,10 +24,9 @@ public class BlockItemDistributor extends BlockContainerImpl implements ICustomB
         if (!player.isShiftKeyDown())
             return InteractionResult.FAIL;
         var tile = level.getBlockEntity(pos);
-        if (!(tile instanceof BlockEntityItemDistributor))
+        if (!(tile instanceof BlockEntityItemDistributor distributor))
             return InteractionResult.FAIL;
-        if (!level.isClientSide) {
-            var distributor = (BlockEntityItemDistributor) tile;
+        if (!level.isClientSide()) {
             distributor.isRandomMode = !distributor.isRandomMode;
             distributor.sendToClients();
         }
@@ -34,11 +34,8 @@ public class BlockItemDistributor extends BlockContainerImpl implements ICustomB
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cubeBottomTop(this.getBaseName(),
-            generator.modLoc("block/" + this.getBaseName()),
-            generator.modLoc("block/" + this.getBaseName() + "_bottom"),
-            generator.modLoc("block/" + this.getBaseName() + "_top")));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createTrivialBlock(this, TexturedModel.CUBE_TOP_BOTTOM);
     }
 
 }

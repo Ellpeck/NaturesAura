@@ -2,9 +2,10 @@ package de.ellpeck.naturesaura.blocks;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityFurnaceHeater;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
@@ -25,15 +26,15 @@ import javax.annotation.Nullable;
 
 public class BlockFurnaceHeater extends BlockContainerImpl implements ICustomBlockState, IPickaxeBreakable {
 
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     private static final VoxelShape[] SHAPES = {
-            Block.box(2, 12, 2, 14, 16, 14),    // Down
-            Block.box(2, 0, 2, 14, 4, 14),      // Up
-            Block.box(2, 2, 12, 14, 14, 16),    // North
-            Block.box(2, 2, 0, 14, 14, 4),      // South
-            Block.box(12, 2, 2, 16, 14, 14),    // West
-            Block.box(0, 2, 2, 4, 14, 14)       // East
+        Block.box(2, 12, 2, 14, 16, 14),    // Down
+        Block.box(2, 0, 2, 14, 4, 14),      // Up
+        Block.box(2, 2, 12, 14, 14, 16),    // North
+        Block.box(2, 2, 0, 14, 14, 4),      // South
+        Block.box(12, 2, 2, 16, 14, 14),    // West
+        Block.box(0, 2, 2, 4, 14, 14)       // East
     };
 
     public BlockFurnaceHeater() {
@@ -70,16 +71,15 @@ public class BlockFurnaceHeater extends BlockContainerImpl implements ICustomBlo
             }
 
             NaturesAuraAPI.instance().spawnMagicParticle(
-                    pos.getX() + x, pos.getY() + y, pos.getZ() + z,
-                    (rand.nextFloat() * 0.016F + 0.01F) * facing.getStepX(),
-                    (rand.nextFloat() * 0.016F + 0.01F) * facing.getStepY(),
-                    (rand.nextFloat() * 0.016F + 0.01F) * facing.getStepZ(),
-                    0xf46e42, rand.nextFloat() + 0.5F, 55, 0F, true, true);
+                pos.getX() + x, pos.getY() + y, pos.getZ() + z,
+                (rand.nextFloat() * 0.016F + 0.01F) * facing.getStepX(),
+                (rand.nextFloat() * 0.016F + 0.01F) * facing.getStepY(),
+                (rand.nextFloat() * 0.016F + 0.01F) * facing.getStepZ(),
+                0xf46e42, rand.nextFloat() + 0.5F, 55, 0F, true, true);
         }
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter levelIn, BlockPos pos, CollisionContext context) {
         return BlockFurnaceHeater.SHAPES[state.getValue(BlockFurnaceHeater.FACING).get3DDataValue()];
     }
@@ -97,7 +97,8 @@ public class BlockFurnaceHeater extends BlockContainerImpl implements ICustomBlo
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.directionalBlock(this, generator.models().getExistingFile(generator.modLoc(this.getBaseName())));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        var existing = ModelLocationUtils.getModelLocation(this);
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(this, BlockModelGenerators.plainVariant(existing)));
     }
 }

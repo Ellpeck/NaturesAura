@@ -12,6 +12,7 @@ public final class ModBlocks {
     public static Block ANCIENT_SLAB;
     public static Block ANCIENT_LEAVES;
     public static Block ANCIENT_SAPLING;
+    public static Block POTTED_ANCIENT_SAPLING;
     public static Block NATURE_ALTAR;
     public static Block DECAYED_LEAVES;
     public static Block GOLDEN_LEAVES;
@@ -40,6 +41,7 @@ public final class ModBlocks {
     public static Block SPAWN_LAMP;
     public static Block ANIMAL_GENERATOR;
     public static Block END_FLOWER;
+    public static Block POTTED_END_FLOWER;
     public static Block GRATED_CHUTE;
     public static Block ANIMAL_SPAWNER;
     public static Block AUTO_CRAFTER;
@@ -64,7 +66,9 @@ public final class ModBlocks {
     public static Block SNOW_CREATOR;
     public static Block ITEM_DISTRIBUTOR;
     public static Block AURA_BLOOM;
+    public static Block POTTED_AURA_BLOOM;
     public static Block AURA_CACTUS;
+    public static Block POTTED_AURA_CACTUS;
     public static Block TAINTED_GOLD_BLOCK;
     public static Block NETHER_GRASS;
     public static Block LIGHT;
@@ -73,8 +77,11 @@ public final class ModBlocks {
     public static Block SLIME_SPLIT_GENERATOR;
     public static Block SPRING;
     public static Block WARPED_AURA_MUSHROOM;
+    public static Block POTTED_WARPED_AURA_MUSHROOM;
     public static Block CRIMSON_AURA_MUSHROOM;
+    public static Block POTTED_CRIMSON_AURA_MUSHROOM;
     public static Block AURA_MUSHROOM;
+    public static Block POTTED_AURA_MUSHROOM;
     public static Block WEATHER_CHANGER;
     public static Block LOWER_LIMITER;
 }

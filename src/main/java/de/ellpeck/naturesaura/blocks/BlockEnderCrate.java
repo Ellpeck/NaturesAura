@@ -7,12 +7,14 @@ import de.ellpeck.naturesaura.api.misc.ILevelData;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityEnderCrate;
 import de.ellpeck.naturesaura.blocks.tiles.ModBlockEntities;
 import de.ellpeck.naturesaura.blocks.tiles.render.RenderEnderCrate;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.items.ModItems;
+import de.ellpeck.naturesaura.reg.ICustomBlockItem;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
 import de.ellpeck.naturesaura.reg.ITESRProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
@@ -22,11 +24,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -36,9 +37,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 
-import java.util.List;
+import java.util.function.Consumer;
 
-public class BlockEnderCrate extends BlockContainerImpl implements ITESRProvider<BlockEntityEnderCrate>, ICustomBlockState, IPickaxeBreakable {
+public class BlockEnderCrate extends BlockContainerImpl implements ITESRProvider, ICustomBlockState, IPickaxeBreakable, ICustomBlockItem {
 
     public BlockEnderCrate() {
         super("ender_crate", BlockEntityEnderCrate.class, Properties.of().strength(5F).lightLevel(s -> 7).sound(SoundType.STONE));
@@ -53,12 +54,12 @@ public class BlockEnderCrate extends BlockContainerImpl implements ITESRProvider
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static void addEnderNameInfo(ItemStack stack, List<Component> tooltip) {
+    public static void addEnderNameInfo(ItemStack stack, Consumer<Component> builder) {
         var name = BlockEnderCrate.getEnderName(stack);
         if (name != null && !name.isEmpty()) {
-            tooltip.add(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("info." + NaturesAura.MOD_ID + ".ender_name", ChatFormatting.ITALIC + name + ChatFormatting.RESET)));
+            builder.accept(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("info." + NaturesAura.MOD_ID + ".ender_name", ChatFormatting.ITALIC + name + ChatFormatting.RESET)));
         } else {
-            tooltip.add(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("info." + NaturesAura.MOD_ID + ".ender_name.missing")));
+            builder.accept(Component.literal(ChatFormatting.DARK_PURPLE + I18n.get("info." + NaturesAura.MOD_ID + ".ender_name.missing")));
         }
     }
 
@@ -82,12 +83,12 @@ public class BlockEnderCrate extends BlockContainerImpl implements ITESRProvider
         output.set(Data.TYPE, new Data(name));
         event.setOutput(output);
         event.setMaterialCost(stack.getCount());
-        event.setCost(1);
+        event.setXpCost(1);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             var tile = level.getBlockEntity(pos);
             if (tile instanceof BlockEntityEnderCrate crate && crate.canOpen() && crate.canUseRightNow(2500)) {
                 crate.drainAura(2500);
@@ -95,11 +96,6 @@ public class BlockEnderCrate extends BlockContainerImpl implements ITESRProvider
             }
         }
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        BlockEnderCrate.addEnderNameInfo(stack, tooltipComponents);
     }
 
     @Override
@@ -119,16 +115,23 @@ public class BlockEnderCrate extends BlockContainerImpl implements ITESRProvider
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cubeBottomTop(this.getBaseName(),
-            generator.modLoc("block/" + this.getBaseName()),
-            generator.modLoc("block/" + this.getBaseName() + "_bottom"),
-            generator.modLoc("block/" + this.getBaseName() + "_top")));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createTrivialBlock(this, TexturedModel.CUBE_TOP_BOTTOM);
     }
 
     @Override
     public void registerTESR() {
         BlockEntityRenderers.register(ModBlockEntities.ENDER_CRATE, RenderEnderCrate::new);
+    }
+
+    @Override
+    public BlockItem createItem(Block block, Item.Properties properties) {
+        return new BlockItem(block, properties) {
+            @Override
+            public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
+                BlockEnderCrate.addEnderNameInfo(itemStack, builder);
+            }
+        };
     }
 
     public record Data(String enderName) {

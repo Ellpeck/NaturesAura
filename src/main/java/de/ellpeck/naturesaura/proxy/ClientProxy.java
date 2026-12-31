@@ -13,8 +13,8 @@ import de.ellpeck.naturesaura.items.ItemColorChanger;
 import de.ellpeck.naturesaura.items.ModItems;
 import de.ellpeck.naturesaura.particles.ParticleHandler;
 import de.ellpeck.naturesaura.particles.ParticleMagic;
-import de.ellpeck.naturesaura.reg.IColorProvidingBlock;
-import de.ellpeck.naturesaura.reg.IColorProvidingItem;
+import de.ellpeck.naturesaura.reg.ITintedBlock;
+import de.ellpeck.naturesaura.reg.ITintedItem;
 import de.ellpeck.naturesaura.reg.ITESRProvider;
 import de.ellpeck.naturesaura.reg.ModRegistry;
 import de.ellpeck.naturesaura.renderers.SupporterFancyHandler;
@@ -59,9 +59,9 @@ public class ClientProxy implements IProxy {
         new SupporterFancyHandler();
 
         for (var item : ModRegistry.ALL_ITEMS) {
-            if (item instanceof IColorProvidingBlock color)
+            if (item instanceof ITintedBlock color)
                 this.addColorProvidingBlock(color);
-            if (item instanceof IColorProvidingItem color)
+            if (item instanceof ITintedItem color)
                 this.addColorProvidingItem(color);
             if (item instanceof ITESRProvider<?> provider)
                 provider.registerTESR();
@@ -102,9 +102,9 @@ public class ClientProxy implements IProxy {
         ParticleHandler.culling = cull;
     }
 
-    private void addColorProvidingItem(IColorProvidingItem item) {
+    private void addColorProvidingItem(ITintedItem item) {
         var colors = Minecraft.getInstance().getItemColors();
-        var color = item.getItemColor();
+        var color = item.getTintSource();
 
         if (item instanceof Item) {
             colors.register(color, (Item) item);
@@ -113,9 +113,9 @@ public class ClientProxy implements IProxy {
         }
     }
 
-    private void addColorProvidingBlock(IColorProvidingBlock block) {
+    private void addColorProvidingBlock(ITintedBlock block) {
         if (block instanceof Block)
-            Minecraft.getInstance().getBlockColors().register(block.getBlockColor(), (Block) block);
+            Minecraft.getInstance().getBlockColors().register(block.getTintSource(), (Block) block);
     }
 
 }

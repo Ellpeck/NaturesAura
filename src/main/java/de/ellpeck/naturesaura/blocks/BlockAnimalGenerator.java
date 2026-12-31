@@ -4,11 +4,12 @@ import de.ellpeck.naturesaura.Helper;
 import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.render.IVisualizable;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityAnimalGenerator;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Animal;
@@ -36,17 +37,17 @@ public class BlockAnimalGenerator extends BlockContainerImpl implements IVisuali
     @SubscribeEvent
     public void onLivingUpdate(EntityTickEvent.Post event) {
         var entity = event.getEntity();
-        if (entity.level().isClientSide || entity.level().getGameTime() % 40 != 0 || !(entity instanceof Animal) || entity instanceof Npc)
+        if (entity.level().isClientSide() || entity.level().getGameTime() % 40 != 0 || !(entity instanceof Animal) || entity instanceof Npc)
             return;
         var data = entity.getPersistentData();
-        var timeAlive = data.getInt(NaturesAura.MOD_ID + ":time_alive");
+        var timeAlive = data.getIntOr(NaturesAura.MOD_ID + ":time_alive", 0);
         data.putInt(NaturesAura.MOD_ID + ":time_alive", timeAlive + 40);
     }
 
     @SubscribeEvent
     public void onEntityDeath(LivingDeathEvent event) {
         var entity = event.getEntity();
-        if (entity.level().isClientSide || !(entity instanceof Animal) || entity instanceof Npc)
+        if (entity.level().isClientSide() || !(entity instanceof Animal) || entity instanceof Npc)
             return;
         var pos = entity.blockPosition();
         Helper.getBlockEntitiesInArea(entity.level(), pos, 5, tile -> {
@@ -63,7 +64,7 @@ public class BlockAnimalGenerator extends BlockContainerImpl implements IVisuali
             var timeMod = child ? 0.5F : 1;
             var amountMod = child ? 0.667F : 1;
 
-            var timeAlive = data.getInt(NaturesAura.MOD_ID + ":time_alive");
+            var timeAlive = data.getIntOr(NaturesAura.MOD_ID + ":time_alive", 0);
             var time = Math.min(Mth.floor((timeAlive - 15000) / 500F * timeMod), 200);
             var amount = Math.min(Mth.floor((timeAlive - 8000) / 2F * amountMod), 25000);
             if (time <= 0 || amount <= 0)
@@ -84,14 +85,14 @@ public class BlockAnimalGenerator extends BlockContainerImpl implements IVisuali
     @SubscribeEvent
     public void onEntityDrops(LivingDropsEvent event) {
         var entity = event.getEntity();
-        if (entity.getPersistentData().getBoolean(NaturesAura.MOD_ID + ":no_drops"))
+        if (entity.getPersistentData().getBooleanOr(NaturesAura.MOD_ID + ":no_drops", false))
             event.setCanceled(true);
     }
 
     @SubscribeEvent
     public void onEntityExp(LivingExperienceDropEvent event) {
         var entity = event.getEntity();
-        if (entity.getPersistentData().getBoolean(NaturesAura.MOD_ID + ":no_drops"))
+        if (entity.getPersistentData().getBooleanOr(NaturesAura.MOD_ID + ":no_drops", false))
             event.setCanceled(true);
     }
 
@@ -108,11 +109,8 @@ public class BlockAnimalGenerator extends BlockContainerImpl implements IVisuali
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cubeBottomTop(this.getBaseName(),
-            generator.modLoc("block/" + this.getBaseName()),
-            generator.modLoc("block/" + this.getBaseName() + "_bottom"),
-            generator.modLoc("block/" + this.getBaseName() + "_top")));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createTrivialBlock(this, TexturedModel.CUBE_TOP_BOTTOM);
     }
 
 }

@@ -3,14 +3,15 @@ package de.ellpeck.naturesaura.blocks;
 import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityFieldCreator;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -27,15 +28,14 @@ public class BlockFieldCreator extends BlockContainerImpl implements ICustomBloc
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         var tile = level.getBlockEntity(pos);
-        if (tile instanceof BlockEntityFieldCreator) {
-            if (!level.isClientSide) {
+        if (tile instanceof BlockEntityFieldCreator creator) {
+            if (!level.isClientSide()) {
                 var key = NaturesAura.MOD_ID + ":field_creator_pos";
                 var compound = player.getPersistentData();
                 if (!player.isShiftKeyDown() && compound.contains(key)) {
-                    var stored = BlockPos.of(compound.getLong(key));
-                    var creator = (BlockEntityFieldCreator) tile;
+                    var stored = BlockPos.of(compound.getLongOr(key, 0));
                     if (!pos.equals(stored)) {
                         if (creator.isCloseEnough(stored)) {
                             var otherTile = level.getBlockEntity(stored);
@@ -49,21 +49,21 @@ public class BlockFieldCreator extends BlockContainerImpl implements ICustomBloc
                                 otherCreator.sendToClients();
 
                                 compound.remove(key);
-                                player.displayClientMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".connected"), true);
+                                player.sendOverlayMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".connected"));
                             } else
-                                player.displayClientMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".stored_pos_gone"), true);
+                                player.sendOverlayMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".stored_pos_gone"));
                         } else
-                            player.displayClientMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".too_far"), true);
+                            player.sendOverlayMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".too_far"));
                     } else
-                        player.displayClientMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".same_position"), true);
+                        player.sendOverlayMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".same_position"));
                 } else {
                     compound.putLong(key, pos.asLong());
-                    player.displayClientMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".stored_pos"), true);
+                    player.sendOverlayMessage(Component.translatable("info." + NaturesAura.MOD_ID + ".stored_pos"));
                 }
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         } else
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
     }
 
     @Override
@@ -86,8 +86,8 @@ public class BlockFieldCreator extends BlockContainerImpl implements ICustomBloc
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().getExistingFile(generator.modLoc(this.getBaseName())));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        var existing = ModelLocationUtils.getModelLocation(this);
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(this, BlockModelGenerators.plainVariant(existing)));
     }
-
 }

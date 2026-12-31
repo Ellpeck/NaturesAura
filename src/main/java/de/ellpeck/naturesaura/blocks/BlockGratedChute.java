@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -32,7 +33,7 @@ import javax.annotation.Nullable;
 
 public class BlockGratedChute extends BlockContainerImpl implements ICustomBlockState, ICustomItemModel, IPickaxeBreakable {
 
-    public static final DirectionProperty FACING = HopperBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HopperBlock.FACING;
     private static final VoxelShape INSIDE = Block.box(2.0, 11.0, 2.0, 14.0, 16.0, 14.0);
     private static final VoxelShape INPUT_SHAPE = Block.box(0.0D, 10.0D, 0.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape MIDDLE_SHAPE = Block.box(4.0D, 4.0D, 4.0D, 12.0D, 10.0D, 12.0D);
@@ -59,7 +60,6 @@ public class BlockGratedChute extends BlockContainerImpl implements ICustomBlock
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter levelIn, BlockPos pos, CollisionContext context) {
         return switch (state.getValue(BlockGratedChute.FACING)) {
             case DOWN -> BlockGratedChute.DOWN_SHAPE;
@@ -72,7 +72,6 @@ public class BlockGratedChute extends BlockContainerImpl implements ICustomBlock
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public VoxelShape getInteractionShape(BlockState state, BlockGetter levelIn, BlockPos pos) {
         return switch (state.getValue(BlockGratedChute.FACING)) {
             case DOWN -> BlockGratedChute.DOWN_RAYTRACE_SHAPE;
@@ -89,7 +88,7 @@ public class BlockGratedChute extends BlockContainerImpl implements ICustomBlock
         var tile = level.getBlockEntity(pos);
         if (!(tile instanceof BlockEntityGratedChute chute))
             return InteractionResult.FAIL;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             chute.isBlacklist = !chute.isBlacklist;
             chute.sendToClients();
         }

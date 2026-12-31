@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.entities.EntityEffectInhibitor;
-import de.ellpeck.naturesaura.reg.IColorProvidingItem;
+import de.ellpeck.naturesaura.reg.ITintedItem;
 import de.ellpeck.naturesaura.reg.ICustomCreativeTab;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.core.component.DataComponentType;
@@ -19,7 +19,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
 
-public class ItemEffectPowder extends ItemImpl implements IColorProvidingItem, ICustomCreativeTab {
+public class ItemEffectPowder extends ItemImpl implements ITintedItem, ICustomCreativeTab {
 
     public ItemEffectPowder() {
         super("effect_powder");
@@ -63,7 +63,7 @@ public class ItemEffectPowder extends ItemImpl implements IColorProvidingItem, I
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public ItemColor getItemColor() {
+    public ItemColor getTintSource() {
         return (stack, tintIndex) -> FastColor.ARGB32.opaque(NaturesAuraAPI.EFFECT_POWDERS.getOrDefault(ItemEffectPowder.getEffect(stack), 0xFFFFFF));
     }
 

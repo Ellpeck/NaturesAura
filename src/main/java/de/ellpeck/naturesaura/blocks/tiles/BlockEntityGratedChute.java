@@ -34,7 +34,7 @@ public class BlockEntityGratedChute extends BlockEntityImpl implements ITickable
 
     @Override
     public void tick() {
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             if (this.cooldown <= 0) {
                 this.cooldown = 6;
                 if (this.redstonePower > 0)
@@ -124,7 +124,7 @@ public class BlockEntityGratedChute extends BlockEntityImpl implements ITickable
         super.serialize(output, type);
         if (type != SaveType.BLOCK) {
             output.putInt("cooldown", this.cooldown);
-            output.put("items", this.items.serializeNBT(registries));
+            this.items.serialize(output.child("items"));
             output.putBoolean("blacklist", this.isBlacklist);
         }
     }
@@ -133,9 +133,9 @@ public class BlockEntityGratedChute extends BlockEntityImpl implements ITickable
     public void deserialize(ValueInput input, SaveType type) {
         super.deserialize(input, type);
         if (type != SaveType.BLOCK) {
-            this.cooldown = input.getInt("cooldown");
-            this.items.deserializeNBT(registries, input.getCompound("items"));
-            this.isBlacklist = input.getBoolean("blacklist");
+            this.cooldown = input.getIntOr("cooldown", 0);
+            this.items.deserialize(input.childOrEmpty("items"));
+            this.isBlacklist = input.getBooleanOr("blacklist", false);
         }
     }
 

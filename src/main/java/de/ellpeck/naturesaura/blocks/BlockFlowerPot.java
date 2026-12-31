@@ -1,17 +1,19 @@
 package de.ellpeck.naturesaura.blocks;
 
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
+import de.ellpeck.naturesaura.reg.ICustomBlockItem;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IModItem;
-import de.ellpeck.naturesaura.reg.INoItemBlock;
 import de.ellpeck.naturesaura.reg.ModRegistry;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerPotBlock;
 
 import java.util.function.Supplier;
 
-public class BlockFlowerPot extends FlowerPotBlock implements ICustomBlockState, IModItem, INoItemBlock {
+public class BlockFlowerPot extends FlowerPotBlock implements ICustomBlockState, IModItem, ICustomBlockItem {
 
     public BlockFlowerPot(Supplier<FlowerPotBlock> emptyPot, Supplier<? extends Block> block, Properties props) {
         super(emptyPot, block, props);
@@ -19,8 +21,8 @@ public class BlockFlowerPot extends FlowerPotBlock implements ICustomBlockState,
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().withExistingParent(this.getBaseName(), "block/flower_pot_cross").texture("plant", "block/" + BuiltInRegistries.BLOCK.getKey(this.getPotted()).getPath()).renderType("cutout"));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        // no-op since the plants create the model themselves
     }
 
     @Override
@@ -28,4 +30,8 @@ public class BlockFlowerPot extends FlowerPotBlock implements ICustomBlockState,
         return "potted_" + BuiltInRegistries.BLOCK.getKey(this.getPotted()).getPath();
     }
 
+    @Override
+    public BlockItem createItem(Block block, Item.Properties properties) {
+        return null;
+    }
 }

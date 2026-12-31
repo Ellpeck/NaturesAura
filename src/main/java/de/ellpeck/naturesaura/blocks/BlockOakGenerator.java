@@ -5,9 +5,10 @@ import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
 import de.ellpeck.naturesaura.api.render.IVisualizable;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityOakGenerator;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.IAxeBreakable;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.features.TreeFeatures;
@@ -19,9 +20,9 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
-import net.neoforged.bus.api.SubscribeEvent;
 
 public class BlockOakGenerator extends BlockContainerImpl implements IVisualizable, ICustomBlockState, IAxeBreakable {
 
@@ -63,24 +64,23 @@ public class BlockOakGenerator extends BlockContainerImpl implements IVisualizab
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cubeBottomTop(this.getBaseName(),
-            generator.modLoc("block/" + this.getBaseName()),
-            generator.modLoc("block/" + this.getBaseName() + "_bottom"),
-            generator.modLoc("block/" + this.getBaseName() + "_top")));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createTrivialBlock(this, TexturedModel.CUBE_TOP_BOTTOM);
     }
 
     private static ResourceKey<ConfiguredFeature<?, ?>> getReplacement(Holder<ConfiguredFeature<?, ?>> holder) {
-        if (holder == null || !holder.unwrapKey().isPresent())
+        if (holder == null || holder.unwrapKey().isEmpty())
             return null;
 
-        ResourceKey<ConfiguredFeature<?, ?>> feature = holder.unwrapKey().get();
+        var feature = holder.unwrapKey().get();
         if (feature == TreeFeatures.FANCY_OAK || feature == TreeFeatures.FANCY_OAK_BEES) {
             return TreeFeatures.OAK;
+        } else if (feature == TreeFeatures.FANCY_OAK_LEAF_LITTER) {
+            return TreeFeatures.OAK_LEAF_LITTER;
         } else if (feature == TreeFeatures.FANCY_OAK_BEES_002) {
             return TreeFeatures.OAK_BEES_002;
-        } else if (feature == TreeFeatures.FANCY_OAK_BEES_0002) {
-            return TreeFeatures.OAK_BEES_0002;
+        } else if (feature == TreeFeatures.FANCY_OAK_BEES_0002_LEAF_LITTER) {
+            return TreeFeatures.OAK_BEES_0002_LEAF_LITTER;
         } else if (feature == TreeFeatures.FANCY_OAK_BEES_005) {
             return TreeFeatures.OAK_BEES_005;
         } else {

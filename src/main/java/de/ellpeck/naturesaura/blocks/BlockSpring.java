@@ -2,8 +2,8 @@ package de.ellpeck.naturesaura.blocks;
 
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntitySpring;
 import de.ellpeck.naturesaura.data.BlockStateGenerator;
-import de.ellpeck.naturesaura.reg.IColorProvidingBlock;
-import de.ellpeck.naturesaura.reg.IColorProvidingItem;
+import de.ellpeck.naturesaura.reg.ITintedBlock;
+import de.ellpeck.naturesaura.reg.ITintedItem;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
 import net.minecraft.client.Minecraft;
@@ -26,22 +26,21 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class BlockSpring extends BlockContainerImpl implements ICustomBlockState, IColorProvidingBlock, IColorProvidingItem, BucketPickup, IPickaxeBreakable {
+public class BlockSpring extends BlockContainerImpl implements ICustomBlockState, ITintedBlock, ITintedItem, BucketPickup, IPickaxeBreakable {
 
     public BlockSpring() {
         super("spring", BlockEntitySpring.class, Properties.ofFullCopy(Blocks.STONE_BRICKS));
     }
 
-    @Override
     @OnlyIn(Dist.CLIENT)
-    public BlockColor getBlockColor() {
+    public BlockColor getTintSource() {
         return (state, level, pos, i) -> level == null || pos == null ? -1 : BiomeColors.getAverageWaterColor(level, pos);
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     @SuppressWarnings("Convert2Lambda")
-    public ItemColor getItemColor() {
+    public ItemColor getTintSource() {
         return new ItemColor() {
             @Override
             public int getColor(ItemStack stack, int i) {

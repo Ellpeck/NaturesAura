@@ -2,18 +2,18 @@ package de.ellpeck.naturesaura.blocks;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityAncientLeaves;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.*;
-import net.minecraft.client.color.block.BlockColor;
-import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -21,7 +21,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
-public class BlockAncientLeaves extends LeavesBlock implements IModItem, IColorProvidingBlock, IColorProvidingItem, ICustomBlockState, EntityBlock {
+public class BlockAncientLeaves extends TintedParticleLeavesBlock implements IModItem, ITintedBlock, ICustomBlockState, EntityBlock {
 
     public BlockAncientLeaves() {
         super(0.025F, Block.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.2F).randomTicks().noOcclusion().sound(SoundType.GRASS));
@@ -35,15 +35,8 @@ public class BlockAncientLeaves extends LeavesBlock implements IModItem, IColorP
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public BlockColor getBlockColor() {
-        return (state, levelIn, pos, tintIndex) -> 0xE55B97;
-    }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public ItemColor getItemColor() {
-        return (stack, tintIndex) -> 0xE55B97;
+    public BlockTintSource getTintSource() {
+        return _ -> 0xE55B97;
     }
 
     @Override
@@ -70,7 +63,7 @@ public class BlockAncientLeaves extends LeavesBlock implements IModItem, IColorP
     @Override
     public void randomTick(BlockState state, ServerLevel levelIn, BlockPos pos, RandomSource random) {
         super.randomTick(state, levelIn, pos, random);
-        if (!levelIn.isClientSide) {
+        if (!levelIn.isClientSide()) {
             var tile = levelIn.getBlockEntity(pos);
             if (tile instanceof BlockEntityAncientLeaves) {
                 var container = levelIn.getCapability(NaturesAuraAPI.AURA_CONTAINER_BLOCK_CAPABILITY, tile.getBlockPos(), tile.getBlockState(), tile, null);
@@ -86,15 +79,14 @@ public class BlockAncientLeaves extends LeavesBlock implements IModItem, IColorP
         return true;
     }
 
-    @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().getExistingFile(generator.modLoc(this.getBaseName())));
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new BlockEntityAncientLeaves(pos, state);
     }
 
+    @Override
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createTintedLeaves(this, TexturedModel.LEAVES, 0xE55B97);
+    }
 }

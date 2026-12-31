@@ -1,12 +1,12 @@
 package de.ellpeck.naturesaura.reg;
 
-import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.item.ItemTintSource;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public interface IColorProvidingBlock {
+public interface ITintedItem {
 
     @OnlyIn(Dist.CLIENT)
-    BlockTintSource getBlockColor();
+    ItemTintSource getTintSource();
 
 }

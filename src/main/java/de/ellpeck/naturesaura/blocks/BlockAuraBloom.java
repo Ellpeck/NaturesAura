@@ -1,17 +1,15 @@
 package de.ellpeck.naturesaura.blocks;
 
-import com.mojang.serialization.MapCodec;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityAuraBloom;
 import de.ellpeck.naturesaura.blocks.tiles.ITickableBlockEntity;
 import de.ellpeck.naturesaura.blocks.tiles.ModBlockEntities;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
-import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
-import de.ellpeck.naturesaura.reg.ICustomItemModel;
 import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.reg.ModRegistry;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -29,14 +27,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 
-public class BlockAuraBloom extends BushBlock implements IModItem, ICustomBlockState, ICustomItemModel, EntityBlock {
+public class BlockAuraBloom extends BushBlock implements IModItem, ICustomBlockState, EntityBlock {
 
     protected static final VoxelShape SHAPE = Block.box(5.0D, 0.0D, 5.0D, 11.0D, 10.0D, 11.0D);
     private final String baseName;
     private final Block[] allowedGround;
 
     public BlockAuraBloom(String baseName, Block... allowedGround) {
-        super(Properties.of().noCollission().strength(0).sound(SoundType.GRASS));
+        super(Properties.of().noCollision().strength(0).sound(SoundType.GRASS));
         this.baseName = baseName;
         this.allowedGround = allowedGround;
         ModRegistry.ALL_ITEMS.add(this);
@@ -49,37 +47,25 @@ public class BlockAuraBloom extends BushBlock implements IModItem, ICustomBlockS
     }
 
     @Override
-    protected MapCodec<? extends BushBlock> codec() {
-        return null;
-    }
-
-    @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter levelIn, BlockPos pos) {
         return Arrays.stream(this.allowedGround).anyMatch(state::is);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public void entityInside(BlockState state, Level levelIn, BlockPos pos, Entity entityIn) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (this == ModBlocks.AURA_CACTUS)
-            entityIn.hurt(entityIn.damageSources().cactus(), 1);
+            entity.hurt(entity.damageSources().cactus(), 1);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter levelIn, BlockPos pos, CollisionContext context) {
-        var vec3d = state.getOffset(levelIn, pos);
+        var vec3d = state.getOffset(pos);
         return BlockAuraBloom.SHAPE.move(vec3d.x, vec3d.y, vec3d.z);
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cross(this.getBaseName(), generator.modLoc("block/" + this.getBaseName())).renderType("cutout"));
-    }
-
-    @Override
-    public void generateCustomItemModel(ModelProvider generator) {
-        generator.withExistingParent(this.getBaseName(), "item/generated").texture("layer0", "block/" + this.getBaseName());
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createPlantWithDefaultItem(this, ModBlocks.POTTED_AURA_BLOOM, BlockModelGenerators.PlantType.NOT_TINTED);
     }
 
     @Override

@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.misc.ColoredBlockHelper;
-import de.ellpeck.naturesaura.reg.IColorProvidingItem;
+import de.ellpeck.naturesaura.reg.ITintedItem;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.core.BlockPos;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-public class ItemColorChanger extends ItemImpl implements IColorProvidingItem, ICustomItemModel {
+public class ItemColorChanger extends ItemImpl implements ITintedItem, ICustomItemModel {
 
     public ItemColorChanger() {
         super("color_changer", new Properties().stacksTo(1));
@@ -115,7 +115,7 @@ public class ItemColorChanger extends ItemImpl implements IColorProvidingItem, I
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public ItemColor getItemColor() {
+    public ItemColor getTintSource() {
         return (stack, tintIndex) -> {
             if (tintIndex > 0) {
                 var color = ItemColorChanger.getStoredColor(stack);

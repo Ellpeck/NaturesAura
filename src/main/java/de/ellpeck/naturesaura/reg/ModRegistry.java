@@ -29,16 +29,13 @@ import de.ellpeck.naturesaura.recipes.ModRecipes;
 import de.ellpeck.naturesaura.renderers.PlayerLayerTrinkets;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -83,7 +80,8 @@ public final class ModRegistry {
                 new BlockStairsNA("ancient_stairs", "ancient_planks", temp.defaultBlockState(), Block.Properties.ofFullCopy(temp)),
                 new Slab("ancient_slab", "ancient_planks", Block.Properties.ofFullCopy(temp)),
                 new BlockAncientLeaves(),
-                new BlockAncientSapling(),
+                temp = new BlockAncientSapling(),
+                ModRegistry.createFlowerPot(temp),
                 new BlockNatureAltar(),
                 new BlockDecayedLeaves(),
                 new BlockGoldenLeaves(),
@@ -110,7 +108,8 @@ public final class ModRegistry {
                 new BlockPickupStopper(),
                 new BlockSpawnLamp(),
                 new BlockAnimalGenerator(),
-                new BlockEndFlower(),
+                temp = new BlockEndFlower(),
+                ModRegistry.createFlowerPot(temp),
                 new BlockGratedChute(),
                 new BlockAnimalSpawner(),
                 new BlockAutoCrafter(),
@@ -160,9 +159,11 @@ public final class ModRegistry {
 
         event.register(Registries.ITEM, h -> {
             for (var block : ModRegistry.ALL_ITEMS) {
-                if (block instanceof Block && !(block instanceof INoItemBlock)) {
-                    var item = new BlockItem((Block) block, new Item.Properties());
-                    h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, block.getBaseName()), item);
+                if (block instanceof Block b) {
+                    var props = new Item.Properties();
+                    var item = b instanceof ICustomBlockItem custom ? custom.createItem(b, props) : new BlockItem(b, props);
+                    if (item != null)
+                        h.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, block.getBaseName()), item);
                 }
             }
 
