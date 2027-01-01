@@ -13,17 +13,16 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber
 public final class PacketHandler {
 
     @SubscribeEvent
-    @SuppressWarnings("Convert2MethodRef")
     public static void onPayloadRegister(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar(NaturesAura.MOD_ID);
-        registrar.playToClient(PacketAuraChunk.TYPE, PacketAuraChunk.CODEC, (m, c) -> PacketAuraChunk.onMessage(m, c));
-        registrar.playToClient(PacketClient.TYPE, PacketClient.CODEC, (m, c) -> PacketClient.onMessage(m, c));
-        registrar.playToClient(PacketParticles.TYPE, PacketParticles.CODEC, (m, c) -> PacketParticles.onMessage(m, c));
-        registrar.playToClient(PacketParticleStream.TYPE, PacketParticleStream.CODEC, (m, c) -> PacketParticleStream.onMessage(m, c));
+        registrar.playToClient(PacketAuraChunk.TYPE, PacketAuraChunk.CODEC, PacketAuraChunk::onMessage);
+        registrar.playToClient(PacketClient.TYPE, PacketClient.CODEC, PacketClient::onMessage);
+        registrar.playToClient(PacketParticles.TYPE, PacketParticles.CODEC, PacketParticles::onMessage);
+        registrar.playToClient(PacketParticleStream.TYPE, PacketParticleStream.CODEC, PacketParticleStream::onMessage);
     }
 
     public static void sendToAllLoaded(Level level, BlockPos pos, CustomPacketPayload message) {

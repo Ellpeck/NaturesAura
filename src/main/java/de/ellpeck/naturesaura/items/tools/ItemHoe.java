@@ -1,18 +1,19 @@
 package de.ellpeck.naturesaura.items.tools;
 
-import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.items.ModItems;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
 import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.reg.ModRegistry;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -22,12 +23,12 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class ItemHoe extends HoeItem implements IModItem, ICustomItemModel {
+public class ItemHoe extends Item implements IModItem, ICustomItemModel {
 
     private final String baseName;
 
-    public ItemHoe(String baseName, Tier material, int speed) {
-        super(material, new Properties().attributes(HoeItem.createAttributes(material, 0, speed)));
+    public ItemHoe(String baseName, ToolMaterial material, int damage, float speed) {
+        super(new Properties().hoe(material, damage, speed));
         this.baseName = baseName;
         ModRegistry.ALL_ITEMS.add(this);
     }
@@ -37,7 +38,7 @@ public class ItemHoe extends HoeItem implements IModItem, ICustomItemModel {
         if (this == ModItems.INFUSED_IRON_HOE) {
             var level = context.getLevel();
             var result = super.useOn(context);
-            if (!level.isClientSide && result.consumesAction()) {
+            if (!level.isClientSide() && result.consumesAction()) {
                 var seed = ItemStack.EMPTY;
                 var random = level.getRandom();
                 var pos = context.getClickedPos();
@@ -80,7 +81,7 @@ public class ItemHoe extends HoeItem implements IModItem, ICustomItemModel {
         if (!miningEntity.isShiftKeyDown() && (stack.getItem() == ModItems.SKY_HOE || stack.getItem() == ModItems.DEPTH_HOE)) {
             var block = level.getBlockState(pos).getBlock();
             if (block instanceof BushBlock || stack.getItem() == ModItems.DEPTH_HOE && block instanceof LeavesBlock) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     var range = 3;
                     for (var x = -range; x <= range; x++) {
                         for (var y = -range; y <= range; y++) {
@@ -109,8 +110,8 @@ public class ItemHoe extends HoeItem implements IModItem, ICustomItemModel {
     }
 
     @Override
-    public void generateCustomItemModel(ModelProvider generator) {
-        generator.withExistingParent(this.getBaseName(), "item/handheld").texture("layer0", "item/" + this.getBaseName());
+    public void generateCustomItemModel(ItemModelGenerators itemModels) {
+        itemModels.generateFlatItem(this, ModelTemplates.FLAT_HANDHELD_ITEM);
     }
 
 }

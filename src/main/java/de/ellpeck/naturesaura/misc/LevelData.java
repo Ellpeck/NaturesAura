@@ -2,23 +2,19 @@ package de.ellpeck.naturesaura.misc;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.misc.ILevelData;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityPickupStopper;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntitySpawnLamp;
-import de.ellpeck.naturesaura.blocks.tiles.ItemStackHandlerNA;
 import de.ellpeck.naturesaura.chunk.AuraChunk;
 import de.ellpeck.naturesaura.items.ModItems;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Tuple;
@@ -30,9 +26,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 import java.util.*;
@@ -66,33 +60,26 @@ public class LevelData extends SavedData implements ILevelData {
 
     public LevelData(Level level, ValueInput input) {
         this(level);
-        for (var base : compound.getList("storages", 10)) {
-            var storageComp = (CompoundTag) base;
-            var storage = this.getEnderStorage(storageComp.getString("name"));
-            storage.deserializeNBT(registries, storageComp);
-        }
-        for (var base : compound.getList("converted_moss", Tag.TAG_LONG))
-            this.recentlyConvertedMossStones.add(BlockPos.of(((LongTag) base).getAsLong()));
+        for (var child : input.childrenListOrEmpty("storages"))
+            child.getString("name").ifPresent(s -> this.getEnderStorage(s).deserialize(child));
+        for (var pos : input.listOrEmpty("converted_moss", Codec.LONG))
+            this.recentlyConvertedMossStones.add(BlockPos.of(pos));
     }
 
     public void serialize(ValueOutput output) {
-        var storages = new ListTag();
+        var storages = output.childrenList("storages");
         for (var entry : this.enderStorages.entrySet()) {
             var handler = entry.getValue();
             if (ResourceHandlerUtil.isEmpty(handler))
                 continue;
-            var storageComp = handler.serializeNBT(registries);
-            storageComp.putString("name", entry.getKey());
-            storages.add(storageComp);
+            var child = storages.addChild();
+            handler.serialize(child);
+            child.putString("name", entry.getKey());
         }
-        compound.put("storages", storages);
 
-        var moss = new ListTag();
+        var moss = output.list("converted_moss", Codec.LONG);
         for (var pos : this.recentlyConvertedMossStones)
-            moss.add(LongTag.valueOf(pos.asLong()));
-        compound.put("converted_moss", moss);
-
-        return compound;
+            moss.add(pos.asLong());
     }
 
     @Override
@@ -101,7 +88,7 @@ public class LevelData extends SavedData implements ILevelData {
     }
 
     @Override
-    public ResourceHandler<ItemResource> getEnderStorage(String name) {
+    public ItemStacksResourceHandler getEnderStorage(String name) {
         return this.enderStorages.computeIfAbsent(name, _ -> new ItemStacksResourceHandler(27));
     }
 

@@ -2,8 +2,7 @@ package de.ellpeck.naturesaura.api.misc;
 
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 public interface ILevelData {
 
@@ -17,7 +16,7 @@ public interface ILevelData {
         return ILevelData.getLevelData(level);
     }
 
-    ResourceHandler<ItemResource> getEnderStorage(String name);
+    ItemStacksResourceHandler getEnderStorage(String name);
 
     boolean isEnderStorageLocked(String name);
 

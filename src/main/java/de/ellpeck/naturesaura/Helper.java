@@ -29,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -93,7 +94,7 @@ public final class Helper {
         var data = (LevelData) ILevelData.getLevelData(level);
         for (var x = pos.getX() - radius >> 4; x <= pos.getX() + radius >> 4; x++) {
             for (var z = pos.getZ() - radius >> 4; z <= pos.getZ() + radius >> 4; z++) {
-                var chunk = data.auraChunksWithSpots.get(ChunkPos.asLong(x, z));
+                var chunk = data.auraChunksWithSpots.get(ChunkPos.pack(x, z));
                 if (chunk != null)
                     consumer.accept(chunk);
             }
@@ -186,37 +187,45 @@ public final class Helper {
                             transaction.commit();
                     }
                     if (inserted > 0) {
-                        if (sound)
+                        if (sound) {
                             player.level().playSound(player, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                                 SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.PLAYERS, 0.75F, 1F);
+                        }
                         if (!player.level().isClientSide())
                             player.setItemInHand(hand, handStack.copyWithCount(handStack.count() - inserted));
                         return InteractionResult.SUCCESS;
                     }
                 }
 
-                if (!handler.getStackInSlot(slot).isEmpty()) {
-                    if (sound)
+                if (!handler.getResource(slot).isEmpty()) {
+                    if (sound) {
                         player.level().playSound(player, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                             SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS, 0.75F, 1F);
-                    if (!player.level().isClientSide) {
-                        var stack = handler.getStackInSlot(slot);
-                        if (!player.addItem(stack)) {
-                            var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
-                            player.level().addFreshEntity(item);
-                        }
-                        handler.setStackInSlot(slot, ItemStack.EMPTY);
                     }
-                    return ItemInteractionResult.SUCCESS;
+                    if (!player.level().isClientSide()) {
+                        var resource = handler.getResource(slot);
+                        var amount = handler.getAmountAsInt(slot);
+                        try (var transaction = Transaction.openRoot()) {
+                            if (handler.extract(slot, resource, amount, transaction) >= amount) {
+                                var stack = resource.toStack(amount);
+                                if (!player.addItem(stack)) {
+                                    var item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
+                                    player.level().addFreshEntity(item);
+                                }
+                                transaction.commit();
+                            }
+                        }
+                    }
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.PASS;
     }
 
     public static ICapabilityProvider<ItemStack, Void, IAuraRecharge> makeRechargeProvider(boolean needsSelected) {
-        return (stack, ctx) -> (container, containerSlot, itemSlot, isSelected) -> {
-            if (isSelected || !needsSelected)
+        return (stack, _) -> (container, _, slot) -> {
+            if (slot == EquipmentSlot.MAINHAND || !needsSelected)
                 return Helper.rechargeAuraItem(stack, container, 300);
             return false;
         };
@@ -233,9 +242,9 @@ public final class Helper {
 
     public static BlockState getStateFromString(String raw) {
         var split = raw.split("\\[");
-        var block = BuiltInRegistries.BLOCK.get(Identifier.parse(split[0]));
+        var block = BuiltInRegistries.BLOCK.get(Identifier.parse(split[0])).orElse(null);
         if (block != null) {
-            var state = block.defaultBlockState();
+            var state = block.value().defaultBlockState();
             if (split.length > 1) {
                 for (var part : split[1].replace("]", "").split(",")) {
                     var keyValue = part.split("=");

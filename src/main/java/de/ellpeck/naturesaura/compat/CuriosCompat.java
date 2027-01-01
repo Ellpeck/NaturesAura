@@ -60,7 +60,7 @@ public class CuriosCompat implements ICompat {
     }
 
     @Override
-    public void gatherServerData(GatherDataEvent.Server event) {
+    public void gatherData(GatherDataEvent.Client event) {
         event.createProvider(CuriosProvider::new);
     }
 

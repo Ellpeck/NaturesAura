@@ -1,15 +1,20 @@
 package de.ellpeck.naturesaura.items;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
-import de.ellpeck.naturesaura.data.ModelProvider;
-import de.ellpeck.naturesaura.reg.ITintedItem;
 import de.ellpeck.naturesaura.reg.ICustomCreativeTab;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
-import net.minecraft.client.color.item.ItemColor;
+import de.ellpeck.naturesaura.reg.ITintedItem;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
@@ -17,7 +22,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +36,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -64,20 +71,31 @@ public class ItemAuraBottle extends ItemImpl implements ITintedItem, ICustomItem
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable(stack.getDescriptionId() + "." + ItemAuraBottle.getType(stack).getName());
+        return Component.translatable(stack.getItem().getDescriptionId() + "." + ItemAuraBottle.getType(stack).getName());
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public ItemColor getTintSource() {
-        return (stack, tintIndex) -> tintIndex > 0 ? FastColor.ARGB32.opaque(ItemAuraBottle.getType(stack).getColor()) : 0xFFFFFFFF;
+    public ItemTintSource getTintSource() {
+        return new ItemTintSource() {
+            @Override
+            public int calculate(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
+                return ARGB.opaque(ItemAuraBottle.getType(itemStack).getColor());
+            }
+
+            @Override
+            public MapCodec<? extends ItemTintSource> type() {
+                return null;
+            }
+        };
     }
 
     @Override
-    public void generateCustomItemModel(ModelProvider generator) {
-        generator.withExistingParent(this.getBaseName(), "item/generated")
-            .texture("layer0", "item/" + this.getBaseName())
-            .texture("layer1", "item/" + this.getBaseName() + "_overlay");
+    public void generateCustomItemModel(ItemModelGenerators itemModels) {
+        var model = itemModels.generateLayeredItem(this,
+            TextureMapping.getItemTexture(this),
+            new Material(Identifier.withDefaultNamespace("item/" + this.getBaseName() + "_overlay")));
+        itemModels.itemModelOutput.accept(this, ItemModelUtils.tintedModel(model, this.getTintSource()));
     }
 
     public static IAuraType getType(ItemStack stack) {
@@ -122,7 +140,7 @@ public class ItemAuraBottle extends ItemImpl implements ITintedItem, ICustomItem
             if (bottle.isEmpty())
                 return;
 
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 held.shrink(1);
                 if (!player.addItem(bottle))
                     player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), bottle));

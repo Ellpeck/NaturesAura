@@ -8,6 +8,7 @@ import de.ellpeck.naturesaura.reg.ICustomCreativeTab;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,16 +29,16 @@ public class ItemAuraCache extends ItemImpl implements ITrinketItem, ICustomCrea
     }
 
     @Override
-    public void inventoryTick(ItemStack stackIn, Level levelIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        if (!levelIn.isClientSide && entityIn instanceof Player player && player.isShiftKeyDown()) {
-            var container = stackIn.getCapability(NaturesAuraAPI.AURA_CONTAINER_ITEM_CAPABILITY);
+    public void inventoryTick(ItemStack itemStack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+        if (!level.isClientSide() && owner instanceof Player player && player.isShiftKeyDown()) {
+            var container = itemStack.getCapability(NaturesAuraAPI.AURA_CONTAINER_ITEM_CAPABILITY);
             if (container == null || container.getStoredAura() <= 0)
                 return;
             for (var i = 0; i < player.getInventory().getContainerSize(); i++) {
                 var stack = player.getInventory().getItem(i);
                 var recharge = stack.getCapability(NaturesAuraAPI.AURA_RECHARGE_CAPABILITY);
                 if (recharge != null) {
-                    if (recharge.rechargeFromContainer(container, itemSlot, i, player.getInventory().selected == i))
+                    if (recharge.rechargeFromContainer(container, i, slot))
                         break;
                 }
                 // TODO fix enchantments, https://gist.github.com/ChampionAsh5357/d895a7b1a34341e19c80870720f9880f#the-enchantment-datapack-object
@@ -48,7 +50,6 @@ public class ItemAuraCache extends ItemImpl implements ITrinketItem, ICustomCrea
                 }*/
             }
         }
-
     }
 
     @Override

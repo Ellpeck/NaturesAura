@@ -1,8 +1,8 @@
 package de.ellpeck.naturesaura.items.tools;
 
 import de.ellpeck.naturesaura.NaturesAura;
-import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.items.ModArmorMaterials;
+import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.reg.ModRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -12,10 +12,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -26,32 +27,32 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class ItemArmor extends ArmorItem implements IModItem {
+public class ItemArmor extends Item implements IModItem {
 
     private static final AttributeModifier SKY_MOVEMENT_MODIFIER = new AttributeModifier(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "sky_movement_speed"), 0.15F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier SKY_STEP_MODIFIER = new AttributeModifier(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "sky_step_modifier"), 0.5F, AttributeModifier.Operation.ADD_VALUE);
-    private static final Map<ModArmorMaterials, Item[]> SETS = new ConcurrentHashMap<>();
+    private static final Map<ArmorMaterial, Item[]> SETS = new ConcurrentHashMap<>();
     private final String baseName;
-    private final ModArmorMaterials material;
+    private final ArmorMaterial material;
 
-    public ItemArmor(String baseName, ModArmorMaterials materialIn, ArmorItem.Type equipmentSlotIn) {
-        super(materialIn.material, equipmentSlotIn, new Properties().durability(materialIn.getDurability(equipmentSlotIn)));
+    public ItemArmor(String baseName, ArmorMaterial material, ArmorType type) {
+        super(new Properties().humanoidArmor(material, type));
         this.baseName = baseName;
-        this.material = materialIn;
+        this.material = material;
         ModRegistry.ALL_ITEMS.add(this);
     }
 
-    public static boolean isFullSetEquipped(LivingEntity entity, ModArmorMaterials material) {
+    public static boolean isFullSetEquipped(LivingEntity entity, ArmorMaterial material) {
         var set = ItemArmor.SETS.computeIfAbsent(material, m -> {
             var computed = ModRegistry.ALL_ITEMS.stream()
-                    .filter(i -> i instanceof ItemArmor a && a.material == material)
-                    .map(i -> (ItemArmor) i)
-                    .sorted(Comparator.comparingInt(i -> i.getEquipmentSlot().ordinal()))
-                    .toArray(ItemArmor[]::new);
+                .filter(i -> i instanceof ItemArmor a && a.material == m)
+                .map(i -> (ItemArmor) i)
+                .sorted(Comparator.comparingInt(i -> entity.getEquipmentSlotForItem(new ItemStack(i)).ordinal()))
+                .toArray(ItemArmor[]::new);
             return computed.length < 4 ? null : computed;
         });
         if (set == null) {
-            NaturesAura.LOGGER.warn("Tried to access full armor set of type {} but it was not found. Maybe it was accessed too early?", material.name());
+            NaturesAura.LOGGER.warn("Tried to access full armor set of type {} but it was not found. Maybe it was accessed too early?", material.assetId().identifier());
             return false;
         }
         for (var i = 0; i < 4; i++) {
@@ -74,7 +75,7 @@ public class ItemArmor extends ArmorItem implements IModItem {
         @SubscribeEvent
         public static void onAttack(LivingIncomingDamageEvent event) {
             var entity = event.getEntity();
-            if (!entity.level().isClientSide) {
+            if (!entity.level().isClientSide()) {
                 if (ItemArmor.isFullSetEquipped(entity, ModArmorMaterials.INFUSED)) {
                     var source = event.getSource().getEntity();
                     if (source instanceof LivingEntity)
@@ -82,7 +83,7 @@ public class ItemArmor extends ArmorItem implements IModItem {
                 } else if (ItemArmor.isFullSetEquipped(entity, ModArmorMaterials.DEPTH)) {
                     for (var other : entity.level().getEntitiesOfClass(LivingEntity.class, new AABB(entity.position(), entity.position()).inflate(2))) {
                         if (other != entity && (!(entity instanceof Player player) || !player.isAlliedTo(other)))
-                            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 255));
+                            other.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 255));
                     }
                 }
             }
@@ -96,14 +97,14 @@ public class ItemArmor extends ArmorItem implements IModItem {
             var key = NaturesAura.MOD_ID + ":sky_equipped";
             var nbt = player.getPersistentData();
             var equipped = ItemArmor.isFullSetEquipped(player, ModArmorMaterials.SKY);
-            if (equipped && !nbt.getBoolean(key)) {
+            if (equipped && !nbt.getBooleanOr(key, false)) {
                 // we just equipped it
                 nbt.putBoolean(key, true);
                 if (!step.hasModifier(ItemArmor.SKY_STEP_MODIFIER.id()))
                     step.addPermanentModifier(ItemArmor.SKY_STEP_MODIFIER);
                 if (!speed.hasModifier(ItemArmor.SKY_MOVEMENT_MODIFIER.id()))
                     speed.addPermanentModifier(ItemArmor.SKY_MOVEMENT_MODIFIER);
-            } else if (!equipped && nbt.getBoolean(key)) {
+            } else if (!equipped && nbt.getBooleanOr(key, false)) {
                 // we just unequipped it
                 nbt.putBoolean(key, false);
                 step.removeModifier(ItemArmor.SKY_STEP_MODIFIER.id());

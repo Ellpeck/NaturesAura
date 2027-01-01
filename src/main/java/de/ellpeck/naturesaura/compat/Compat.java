@@ -36,17 +36,10 @@ public final class Compat {
     public static boolean hasCompat(String mod) {
         return Compat.MODULES.containsKey(mod);
     }
-
-    public static void gatherClientData(GatherDataEvent.Client event) {
+    public static void gatherData(GatherDataEvent.Client event) {
         // since other mods don't get loaded in runData, just populate all modules
         Compat.populateModules(_ -> true);
-        Compat.MODULES.values().forEach(m -> m.gatherClientData(event));
-    }
-
-    public static void gatherServerData(GatherDataEvent.Server event) {
-        // since other mods don't get loaded in runData, just populate all modules
-        Compat.populateModules(_ -> true);
-        Compat.MODULES.values().forEach(m -> m.gatherServerData(event));
+        Compat.MODULES.values().forEach(m -> m.gatherData(event));
     }
 
     public static void addItemTags(ItemTagProvider provider) {
