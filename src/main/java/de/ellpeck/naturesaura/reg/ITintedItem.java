@@ -1,12 +1,12 @@
 package de.ellpeck.naturesaura.reg;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
+import org.apache.commons.lang3.tuple.Pair;
 
 public interface ITintedItem {
 
-    @OnlyIn(Dist.CLIENT)
-    ItemTintSource getTintSource();
+    Pair<Identifier, MapCodec<? extends ItemTintSource>> getTintSource();
 
 }

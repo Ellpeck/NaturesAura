@@ -3,6 +3,7 @@ package de.ellpeck.naturesaura.items;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
@@ -36,6 +37,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -76,18 +78,8 @@ public class ItemAuraBottle extends ItemImpl implements ITintedItem, ICustomItem
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public ItemTintSource getTintSource() {
-        return new ItemTintSource() {
-            @Override
-            public int calculate(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
-                return ARGB.opaque(ItemAuraBottle.getType(itemStack).getColor());
-            }
-
-            @Override
-            public MapCodec<? extends ItemTintSource> type() {
-                return null;
-            }
-        };
+    public Pair<Identifier, MapCodec<? extends ItemTintSource>> getTintSource() {
+        return Pair.of(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "aura_bottle"), TintSource.CODEC);
     }
 
     @Override
@@ -95,7 +87,7 @@ public class ItemAuraBottle extends ItemImpl implements ITintedItem, ICustomItem
         var model = itemModels.generateLayeredItem(this,
             TextureMapping.getItemTexture(this),
             new Material(Identifier.withDefaultNamespace("item/" + this.getBaseName() + "_overlay")));
-        itemModels.itemModelOutput.accept(this, ItemModelUtils.tintedModel(model, this.getTintSource()));
+        itemModels.itemModelOutput.accept(this, ItemModelUtils.tintedModel(model, new TintSource()));
     }
 
     public static IAuraType getType(ItemStack stack) {
@@ -150,6 +142,22 @@ public class ItemAuraBottle extends ItemImpl implements ITintedItem, ICustomItem
             }
 
             player.swing(event.getHand());
+        }
+
+    }
+
+    private static class TintSource implements ItemTintSource {
+
+        public static final MapCodec<TintSource> CODEC = MapCodec.unit(new TintSource());
+
+        @Override
+        public int calculate(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
+            return ARGB.opaque(ItemAuraBottle.getType(itemStack).getColor());
+        }
+
+        @Override
+        public MapCodec<? extends ItemTintSource> type() {
+            return TintSource.CODEC;
         }
 
     }

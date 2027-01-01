@@ -1,29 +1,35 @@
 package de.ellpeck.naturesaura.items;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
-import de.ellpeck.naturesaura.data.ModelProvider;
 import de.ellpeck.naturesaura.misc.ColoredBlockHelper;
-import de.ellpeck.naturesaura.reg.ITintedItem;
 import de.ellpeck.naturesaura.reg.ICustomItemModel;
-import net.minecraft.client.color.item.ItemColor;
+import de.ellpeck.naturesaura.reg.ITintedItem;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 public class ItemColorChanger extends ItemImpl implements ITintedItem, ICustomItemModel {
 
@@ -43,18 +49,18 @@ public class ItemColorChanger extends ItemImpl implements ITintedItem, ICustomIt
                 if (stored != color) {
                     level.playSound(player, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                         SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.65F, 1F);
-                    if (!level.isClientSide)
+                    if (!level.isClientSide())
                         ItemColorChanger.storeColor(stack, color);
                     return true;
                 }
             } else {
                 if (stored != null && stored != color) {
-                    if (NaturesAuraAPI.instance().extractAuraFromPlayer(player, 1000, level.isClientSide)) {
+                    if (NaturesAuraAPI.instance().extractAuraFromPlayer(player, 1000, level.isClientSide())) {
                         if (firstColor == null) {
                             level.playSound(player, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                                 SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.65F, 1F);
                         }
-                        if (!level.isClientSide) {
+                        if (!level.isClientSide()) {
                             level.setBlockAndUpdate(pos, blocks.get(stored.getId()).defaultBlockState());
 
                             if (ItemColorChanger.isFillMode(stack)) {
@@ -100,35 +106,26 @@ public class ItemColorChanger extends ItemImpl implements ITintedItem, ICustomIt
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level levelIn, Player playerIn, InteractionHand handIn) {
+    public InteractionResult use(Level levelIn, Player playerIn, InteractionHand handIn) {
         var stack = playerIn.getItemInHand(handIn);
         if (playerIn.isShiftKeyDown() && ItemColorChanger.getStoredColor(stack) != null) {
             levelIn.playSound(playerIn, playerIn.getX(), playerIn.getY(), playerIn.getZ(), SoundEvents.BUCKET_FILL_LAVA, SoundSource.PLAYERS, 0.65F, 1F);
-            if (!levelIn.isClientSide) {
+            if (!levelIn.isClientSide()) {
                 ItemColorChanger.setFillMode(stack, !ItemColorChanger.isFillMode(stack));
             }
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS;
         } else {
-            return new InteractionResultHolder<>(InteractionResult.PASS, stack);
+            return InteractionResult.PASS;
         }
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public ItemColor getTintSource() {
-        return (stack, tintIndex) -> {
-            if (tintIndex > 0) {
-                var color = ItemColorChanger.getStoredColor(stack);
-                if (color != null) {
-                    return FastColor.ARGB32.opaque(color.getFireworkColor());
-                }
-            }
-            return 0xFFFFFFFF;
-        };
+    public Pair<Identifier, MapCodec<? extends ItemTintSource>> getTintSource() {
+        return Pair.of(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "stored_color"), TintSource.CODEC);
     }
 
     @Override
-    public void generateCustomItemModel(ModelProvider generator) {
+    public void generateCustomItemModel(ItemModelGenerators itemModels) {
         // noop
     }
 
@@ -139,6 +136,55 @@ public class ItemColorChanger extends ItemImpl implements ITintedItem, ICustomIt
             Codec.BOOL.fieldOf("fill").forGetter(d -> d.fill)
         ).apply(i, Data::new));
         public static final DataComponentType<Data> TYPE = DataComponentType.<Data>builder().persistent(Data.CODEC).cacheEncoding().build();
+
+    }
+
+    public static class FillModeProperty implements ConditionalItemModelProperty {
+
+        public static final MapCodec<FillModeProperty> CODEC = MapCodec.unit(new FillModeProperty());
+
+        @Override
+        public boolean get(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed, ItemDisplayContext displayContext) {
+            return ItemColorChanger.isFillMode(itemStack);
+        }
+
+        @Override
+        public MapCodec<? extends ConditionalItemModelProperty> type() {
+            return FillModeProperty.CODEC;
+        }
+
+    }
+
+    public static class HasColorProperty implements ConditionalItemModelProperty {
+
+        public static final MapCodec<HasColorProperty> CODEC = MapCodec.unit(new HasColorProperty());
+
+        @Override
+        public boolean get(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed, ItemDisplayContext displayContext) {
+            return ItemColorChanger.getStoredColor(itemStack) != null;
+        }
+
+        @Override
+        public MapCodec<? extends ConditionalItemModelProperty> type() {
+            return HasColorProperty.CODEC;
+        }
+
+    }
+
+    private static class TintSource implements ItemTintSource {
+
+        public static final MapCodec<TintSource> CODEC = MapCodec.unit(new TintSource());
+
+        @Override
+        public int calculate(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
+            var color = ItemColorChanger.getStoredColor(itemStack);
+            return color != null ? ARGB.opaque(color.getFireworkColor()) : 0xFFFFFFFF;
+        }
+
+        @Override
+        public MapCodec<? extends ItemTintSource> type() {
+            return TintSource.CODEC;
+        }
 
     }
 

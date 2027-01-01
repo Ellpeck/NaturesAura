@@ -32,7 +32,7 @@ public class BlockEntitySpring extends BlockEntityImpl implements ITickableBlock
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             // add a ticket to water crops
             var area = new AABB(this.worldPosition).inflate(5, 1, 5);
             this.waterTicket = FarmlandWaterManager.addAABBTicket(this.level, area);
@@ -42,7 +42,7 @@ public class BlockEntitySpring extends BlockEntityImpl implements ITickableBlock
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (!this.level.isClientSide && this.waterTicket != null && this.waterTicket.isValid()) {
+        if (!this.level.isClientSide() && this.waterTicket != null && this.waterTicket.isValid()) {
             this.waterTicket.invalidate();
             this.waterTicket = null;
         }
@@ -50,7 +50,7 @@ public class BlockEntitySpring extends BlockEntityImpl implements ITickableBlock
 
     @Override
     public void tick() {
-        if (this.level.isClientSide || this.level.getGameTime() % 35 != 0)
+        if (this.level.isClientSide() || this.level.getGameTime() % 35 != 0)
             return;
 
         // fill cauldrons
@@ -129,6 +129,8 @@ public class BlockEntitySpring extends BlockEntityImpl implements ITickableBlock
         return (!source || state.isSource()) && state.is(FluidTags.LAVA);
     }
 
+    // TODO we need a new infinite tank that supports transactions but drains the appropriate amount of aura at the end.
+    //  We can make a custom implementation similar to ItemStackResourceHandler (that does single items) that drains aura in onRootCommit.
     private class InfiniteTank implements IFluidTank, IFluidHandler {
 
         @Override

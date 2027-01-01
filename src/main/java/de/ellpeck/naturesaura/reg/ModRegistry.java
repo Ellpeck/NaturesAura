@@ -27,6 +27,8 @@ import de.ellpeck.naturesaura.potion.ModPotions;
 import de.ellpeck.naturesaura.potion.PotionBreathless;
 import de.ellpeck.naturesaura.recipes.ModRecipes;
 import de.ellpeck.naturesaura.renderers.PlayerLayerTrinkets;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -51,11 +54,14 @@ import net.neoforged.neoforge.capabilities.Capabilities.FluidHandler;
 import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.apache.commons.lang3.tuple.Pair;
 import vazkii.patchouli.api.PatchouliAPI;
 
 import java.util.ArrayList;
@@ -420,8 +426,36 @@ public final class ModRegistry {
 
         @SubscribeEvent
         public static void registerRenderLayers(EntityRenderersEvent.AddLayers event) {
-            for (var render : new PlayerRenderer[]{event.getSkin(PlayerSkin.Model.WIDE), event.getSkin(PlayerSkin.Model.SLIM)})
-                render.addLayer(new PlayerLayerTrinkets(render));
+            for (var type : PlayerModelType.values()) {
+                var renderer = event.getPlayerRenderer(type);
+                renderer.addLayer(new PlayerLayerTrinkets(renderer));
+            }
+        }
+
+        @SubscribeEvent
+        public static void registerBlockTintSources(RegisterColorHandlersEvent.BlockTintSources event) {
+            for (var item : ModRegistry.ALL_ITEMS) {
+                if (item instanceof ITintedBlock tinted) {
+                    event.register(tinted.getTintSources(), (Block) item);
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+            for (var item : ModRegistry.ALL_ITEMS) {
+                if (item instanceof ITintedItem tinted) {
+                    var source = tinted.getTintSource();
+                    event.register(source.getLeft(), source.getRight());
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void registerItemModelProperties(RegisterConditionalItemModelPropertyEvent event) {
+            event.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "enabled"), ToolEnablementProperty.CODEC);
+            event.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "fill_mode"), ItemColorChanger.FillModeProperty.CODEC);
+            event.register(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "has_color"), ItemColorChanger.HasColorProperty.CODEC);
         }
 
     }

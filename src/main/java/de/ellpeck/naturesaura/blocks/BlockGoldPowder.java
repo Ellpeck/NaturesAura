@@ -66,7 +66,7 @@ public class BlockGoldPowder extends BlockImpl implements ITintedBlock, ICustomB
     }
 
     @Override
-    public BlockColor getTintSource() {
+    public BlockColor getTintSources() {
         return (state, levelIn, pos, tintIndex) -> 0xf4cb42;
     }
 

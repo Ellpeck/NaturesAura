@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
 public class BlockSpring extends BlockContainerImpl implements ICustomBlockState, ITintedBlock, BucketPickup, IPickaxeBreakable {
@@ -32,8 +33,8 @@ public class BlockSpring extends BlockContainerImpl implements ICustomBlockState
     }
 
     @Override
-    public BlockTintSource getTintSource() {
-        return new BlockTintSource() {
+    public List<BlockTintSource> getTintSources() {
+        return List.of(new BlockTintSource() {
             @Override
             public int color(BlockState state) {
                 var player = Minecraft.getInstance().player;
@@ -46,7 +47,7 @@ public class BlockSpring extends BlockContainerImpl implements ICustomBlockState
             public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
                 return level == null || pos == null ? -1 : BiomeColors.getAverageWaterColor(level, pos);
             }
-        };
+        });
     }
 
     @Override

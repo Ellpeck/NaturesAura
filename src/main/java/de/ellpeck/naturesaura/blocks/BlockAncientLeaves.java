@@ -21,6 +21,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 public class BlockAncientLeaves extends TintedParticleLeavesBlock implements IModItem, ITintedBlock, ICustomBlockState, EntityBlock {
 
     public BlockAncientLeaves() {
@@ -35,8 +37,8 @@ public class BlockAncientLeaves extends TintedParticleLeavesBlock implements IMo
     }
 
     @Override
-    public BlockTintSource getTintSource() {
-        return _ -> 0xE55B97;
+    public List<BlockTintSource> getTintSources() {
+        return List.of(_ -> 0xE55B97);
     }
 
     @Override
@@ -54,7 +56,6 @@ public class BlockAncientLeaves extends TintedParticleLeavesBlock implements IMo
                         rand.nextFloat() * 2F + 0.5F,
                         rand.nextInt(50) + 75,
                         rand.nextFloat() * 0.02F + 0.002F, true, true);
-
                 }
             }
         }
@@ -89,4 +90,5 @@ public class BlockAncientLeaves extends TintedParticleLeavesBlock implements IMo
     public void generateCustomBlockState(BlockModelGenerators blockModels) {
         blockModels.createTintedLeaves(this, TexturedModel.LEAVES, 0xE55B97);
     }
+
 }

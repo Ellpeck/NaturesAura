@@ -27,6 +27,8 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.util.List;
+
 public class BlockGoldenLeaves extends TintedParticleLeavesBlock implements IModItem, ITintedBlock, ICustomBlockState {
 
     public static final int HIGHEST_STAGE = 3;
@@ -74,8 +76,8 @@ public class BlockGoldenLeaves extends TintedParticleLeavesBlock implements IMod
     }
 
     @Override
-    public BlockTintSource getTintSource() {
-        return new BlockTintSource() {
+    public List<BlockTintSource> getTintSources() {
+        return List.of(new BlockTintSource() {
             @Override
             public int color(BlockState state) {
                 return 0xF2FF00;
@@ -90,7 +92,7 @@ public class BlockGoldenLeaves extends TintedParticleLeavesBlock implements IMod
                     return 0xF2FF00;
                 }
             }
-        };
+        });
     }
 
     @Override
@@ -119,4 +121,5 @@ public class BlockGoldenLeaves extends TintedParticleLeavesBlock implements IMod
     public void generateCustomBlockState(BlockModelGenerators blockModels) {
         blockModels.createTintedLeaves(this, TexturedModel.LEAVES, 0xF2FF00);
     }
+
 }

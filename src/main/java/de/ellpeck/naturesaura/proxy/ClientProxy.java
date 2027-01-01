@@ -43,15 +43,6 @@ public class ClientProxy implements IProxy {
     public void preInit(FMLCommonSetupEvent event) {
         NeoForge.EVENT_BUS.register(new ClientEvents());
         Compat.setupClient();
-
-        ItemProperties.register(ModItems.COLOR_CHANGER, Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "fill_mode"),
-            (stack, level, entity, i) -> ItemColorChanger.isFillMode(stack) ? 1 : 0);
-        ItemProperties.register(ModItems.COLOR_CHANGER, Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "has_color"),
-            (stack, level, entity, i) -> ItemColorChanger.getStoredColor(stack) != null ? 1 : 0);
-        for (var item : new Item[]{ModItems.SKY_AXE, ModItems.DEPTH_PICKAXE, ModItems.DEPTH_AXE}) {
-            ItemProperties.register(item, Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "enabled"),
-                (stack, level, entity, i) -> Helper.isToolEnabled(stack) ? 1 : 0);
-        }
     }
 
     @Override
@@ -59,11 +50,7 @@ public class ClientProxy implements IProxy {
         new SupporterFancyHandler();
 
         for (var item : ModRegistry.ALL_ITEMS) {
-            if (item instanceof ITintedBlock color)
-                this.addColorProvidingBlock(color);
-            if (item instanceof ITintedItem color)
-                this.addColorProvidingItem(color);
-            if (item instanceof ITESRProvider<?> provider)
+            if (item instanceof ITESRProvider provider)
                 provider.registerTESR();
         }
 
@@ -74,10 +61,7 @@ public class ClientProxy implements IProxy {
     }
 
     @Override
-    @SuppressWarnings("removal")
-    public void postInit(FMLCommonSetupEvent event) {
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.GOLD_POWDER, RenderType.cutoutMipped());
-    }
+    public void postInit(FMLCommonSetupEvent event) {}
 
     @Override
     public void spawnMagicParticle(double posX, double posY, double posZ, double motionX, double motionY, double motionZ, int color, float scale, int maxAge, float gravity, boolean collision, boolean fade) {
@@ -100,22 +84,6 @@ public class ClientProxy implements IProxy {
     @Override
     public void setParticleCulling(boolean cull) {
         ParticleHandler.culling = cull;
-    }
-
-    private void addColorProvidingItem(ITintedItem item) {
-        var colors = Minecraft.getInstance().getItemColors();
-        var color = item.getTintSource();
-
-        if (item instanceof Item) {
-            colors.register(color, (Item) item);
-        } else if (item instanceof Block) {
-            colors.register(color, (Block) item);
-        }
-    }
-
-    private void addColorProvidingBlock(ITintedBlock block) {
-        if (block instanceof Block)
-            Minecraft.getInstance().getBlockColors().register(block.getTintSource(), (Block) block);
     }
 
 }
