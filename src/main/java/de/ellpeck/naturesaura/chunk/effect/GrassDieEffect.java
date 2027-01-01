@@ -61,11 +61,11 @@ public class GrassDieEffect implements IDrainSpotEffect {
     public void update(Level level, LevelChunk chunk, IAuraChunk auraChunk, BlockPos pos, Integer spot, AuraChunk.DrainSpot actualSpot) {
         if (!this.calcValues(level, pos, spot))
             return;
-        for (var i = this.amount / 2 + level.random.nextInt(this.amount / 2); i >= 0; i--) {
+        for (var i = this.amount / 2 + level.getRandom().nextInt(this.amount / 2); i >= 0; i--) {
             var grassPos = BlockPos.containing(
-                pos.getX() + level.random.nextGaussian() * this.dist,
-                pos.getY() + level.random.nextGaussian() * this.dist,
-                pos.getZ() + level.random.nextGaussian() * this.dist
+                pos.getX() + level.getRandom().nextGaussian() * this.dist,
+                pos.getY() + level.getRandom().nextGaussian() * this.dist,
+                pos.getZ() + level.getRandom().nextGaussian() * this.dist
             );
             if (grassPos.distSqr(pos) <= this.dist * this.dist && level.isLoaded(grassPos)) {
                 var state = level.getBlockState(grassPos);

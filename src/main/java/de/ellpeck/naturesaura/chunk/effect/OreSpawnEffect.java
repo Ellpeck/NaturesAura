@@ -6,7 +6,6 @@ import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.api.aura.chunk.IDrainSpotEffect;
 import de.ellpeck.naturesaura.api.aura.type.IAuraType;
-import de.ellpeck.naturesaura.api.misc.WeightedOre;
 import de.ellpeck.naturesaura.chunk.AuraChunk;
 import de.ellpeck.naturesaura.reg.ModRegistry;
 import net.minecraft.core.BlockPos;
@@ -17,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -83,7 +83,7 @@ public class OreSpawnEffect implements IDrainSpotEffect {
             return;
         var type = auraChunk.getType();
         Block requiredBlock;
-        List<WeightedOre> ores;
+        List<Weighted<Identifier>> ores;
         if (type.isSimilar(NaturesAuraAPI.TYPE_OVERWORLD)) {
             requiredBlock = Blocks.STONE;
             ores = NaturesAuraAPI.OVERWORLD_ORES;
@@ -91,7 +91,7 @@ public class OreSpawnEffect implements IDrainSpotEffect {
             requiredBlock = Blocks.NETHERRACK;
             ores = NaturesAuraAPI.NETHER_ORES;
         }
-        var totalWeight = WeightedRandom.getTotalWeight(ores);
+        var totalWeight = WeightedRandom.getTotalWeight(ores, Weighted::weight);
 
         var powders = NaturesAuraAPI.instance().getActiveEffectPowders(level,
             new AABB(pos).inflate(this.dist), OreSpawnEffect.NAME);
@@ -101,9 +101,9 @@ public class OreSpawnEffect implements IDrainSpotEffect {
             var powder = powders.get(i % powders.size());
             var powderPos = powder.getA();
             int range = powder.getB();
-            var x = Mth.floor(powderPos.x + level.random.nextGaussian() * range);
-            var y = Mth.floor(powderPos.y + level.random.nextGaussian() * range);
-            var z = Mth.floor(powderPos.z + level.random.nextGaussian() * range);
+            var x = Mth.floor(powderPos.x + level.getRandom().nextGaussian() * range);
+            var y = Mth.floor(powderPos.y + level.getRandom().nextGaussian() * range);
+            var z = Mth.floor(powderPos.z + level.getRandom().nextGaussian() * range);
             var orePos = new BlockPos(x, y, z);
             if (orePos.distToCenterSqr(powderPos.x, powderPos.y, powderPos.z) <= range * range
                 && orePos.distSqr(pos) <= this.dist * this.dist && level.isLoaded(orePos)) {
@@ -113,13 +113,13 @@ public class OreSpawnEffect implements IDrainSpotEffect {
 
                 outer:
                 while (true) {
-                    var ore = WeightedRandom.getRandomItem(level.random, ores, totalWeight).orElse(null);
+                    var ore = WeightedRandom.getRandomItem(level.getRandom(), ores, totalWeight, Weighted::weight).orElse(null);
                     if (ore == null)
                         continue;
-                    var tag = TagKey.create(Registries.BLOCK, ore.tag);
+                    var tag = TagKey.create(Registries.BLOCK, ore.value());
                     if (tag == null)
                         continue;
-                    var values = BuiltInRegistries.BLOCK.getTag(tag);
+                    var values = BuiltInRegistries.BLOCK.get(tag);
                     if (values.isEmpty())
                         continue;
                     for (var toPlaceHolder : values.get()) {
@@ -140,7 +140,7 @@ public class OreSpawnEffect implements IDrainSpotEffect {
                         level.setBlockAndUpdate(orePos, stateToPlace);
                         level.levelEvent(2001, orePos, Block.getId(stateToPlace));
 
-                        var toDrain = (20000 - ore.getWeight().asInt() * 2) * 2;
+                        var toDrain = (20000 - ore.weight() * 2) * 2;
                         var highestSpot = IAuraChunk.getHighestSpot(level, orePos, 30, pos);
                         IAuraChunk.getAuraChunk(level, highestSpot).drainAura(highestSpot, toDrain);
                         break outer;
@@ -160,5 +160,4 @@ public class OreSpawnEffect implements IDrainSpotEffect {
     public Identifier getName() {
         return OreSpawnEffect.NAME;
     }
-
 }

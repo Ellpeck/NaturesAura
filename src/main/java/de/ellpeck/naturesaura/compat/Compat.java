@@ -37,10 +37,16 @@ public final class Compat {
         return Compat.MODULES.containsKey(mod);
     }
 
-    public static void gatherData(GatherDataEvent event) {
+    public static void gatherClientData(GatherDataEvent.Client event) {
         // since other mods don't get loaded in runData, just populate all modules
-        Compat.populateModules(s -> true);
-        Compat.MODULES.values().forEach(m -> m.gatherData(event));
+        Compat.populateModules(_ -> true);
+        Compat.MODULES.values().forEach(m -> m.gatherClientData(event));
+    }
+
+    public static void gatherServerData(GatherDataEvent.Server event) {
+        // since other mods don't get loaded in runData, just populate all modules
+        Compat.populateModules(_ -> true);
+        Compat.MODULES.values().forEach(m -> m.gatherServerData(event));
     }
 
     public static void addItemTags(ItemTagProvider provider) {
@@ -56,7 +62,7 @@ public final class Compat {
             var id = entry.getKey();
             if (isLoaded.test(id)) {
                 Compat.MODULES.put(id, entry.getValue().get());
-                NaturesAura.LOGGER.info("Loading compat module for mod " + id);
+                NaturesAura.LOGGER.info("Loading compat module for mod {}", id);
             }
         }
     }

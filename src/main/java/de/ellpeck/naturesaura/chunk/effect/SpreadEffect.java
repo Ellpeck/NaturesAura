@@ -28,7 +28,7 @@ public class SpreadEffect implements IDrainSpotEffect {
             var bestAmount = drain ? Integer.MAX_VALUE : Integer.MIN_VALUE;
             for (var facing : Direction.values()) {
                 var offset = pos.relative(facing, 15);
-                if (level.isLoaded(offset) && offset.getY() >= level.getMinBuildHeight() && offset.getY() <= level.getMaxBuildHeight()) {
+                if (level.isLoaded(offset) && offset.getY() >= level.getMinY() && offset.getY() <= level.getMaxY()) {
                     var amount = IAuraChunk.getAuraInArea(level, offset, 14);
                     if (drain ? amount < bestAmount : amount > bestAmount) {
                         bestAmount = amount;
@@ -39,8 +39,7 @@ public class SpreadEffect implements IDrainSpotEffect {
             if (bestOffset == null)
                 break;
 
-            var bestPos = drain ? IAuraChunk.getLowestSpot(level, bestOffset, 14, bestOffset)
-                    : IAuraChunk.getHighestSpot(level, bestOffset, 14, bestOffset);
+            var bestPos = drain ? IAuraChunk.getLowestSpot(level, bestOffset, 14, bestOffset) : IAuraChunk.getHighestSpot(level, bestOffset, 14, bestOffset);
             var bestChunk = IAuraChunk.getAuraChunk(level, bestPos);
 
             int moved;

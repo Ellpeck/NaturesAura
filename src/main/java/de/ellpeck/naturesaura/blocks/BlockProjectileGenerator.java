@@ -4,21 +4,23 @@ import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityProjectileGenerator;
 import de.ellpeck.naturesaura.blocks.tiles.ModBlockEntities;
 import de.ellpeck.naturesaura.blocks.tiles.render.RenderProjectileGenerator;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IPickaxeBreakable;
 import de.ellpeck.naturesaura.reg.ITESRProvider;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileItem.DispenseConfig;
@@ -31,7 +33,7 @@ import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
-public class BlockProjectileGenerator extends BlockContainerImpl implements ITESRProvider<BlockEntityProjectileGenerator>, ICustomBlockState, IPickaxeBreakable {
+public class BlockProjectileGenerator extends BlockContainerImpl implements ITESRProvider, ICustomBlockState, IPickaxeBreakable {
 
     public BlockProjectileGenerator() {
         super("projectile_generator", BlockEntityProjectileGenerator.class, Properties.of().strength(2.5F).sound(SoundType.STONE));
@@ -72,7 +74,7 @@ public class BlockProjectileGenerator extends BlockContainerImpl implements ITES
     @SubscribeEvent
     public void onProjectileImpact(ProjectileImpactEvent event) {
         var entity = event.getEntity();
-        if (entity.level().isClientSide)
+        if (entity.level().isClientSide())
             return;
         var ray = event.getRayTraceResult();
         if (!(ray instanceof BlockHitResult blockRay))
@@ -101,16 +103,13 @@ public class BlockProjectileGenerator extends BlockContainerImpl implements ITES
         generator.nextSide = generator.nextSide.getClockWise();
         generator.sendToClients();
 
-        entity.kill();
+        entity.kill((ServerLevel) entity.level());
         event.setCanceled(true);
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().cubeBottomTop(this.getBaseName(),
-            generator.modLoc("block/" + this.getBaseName()),
-            generator.modLoc("block/" + this.getBaseName() + "_top"),
-            generator.modLoc("block/" + this.getBaseName() + "_top")));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.createTrivialBlock(this, TexturedModel.CUBE_TOP);
     }
 
     @Override

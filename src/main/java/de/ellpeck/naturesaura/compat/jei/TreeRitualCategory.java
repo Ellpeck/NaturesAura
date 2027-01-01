@@ -7,12 +7,10 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-
-import java.util.Arrays;
 
 public class TreeRitualCategory implements IRecipeCategory<TreeRitualRecipe> {
 
@@ -23,7 +21,7 @@ public class TreeRitualCategory implements IRecipeCategory<TreeRitualRecipe> {
     }
 
     @Override
-    public RecipeType<TreeRitualRecipe> getRecipeType() {
+    public IRecipeType<TreeRitualRecipe> getRecipeType() {
         return JEINaturesAuraPlugin.TREE_RITUAL;
     }
 
@@ -33,8 +31,13 @@ public class TreeRitualCategory implements IRecipeCategory<TreeRitualRecipe> {
     }
 
     @Override
-    public IDrawable getBackground() {
-        return this.background;
+    public int getWidth() {
+        return this.background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return this.background.getHeight();
     }
 
     @Override
@@ -44,12 +47,12 @@ public class TreeRitualCategory implements IRecipeCategory<TreeRitualRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, TreeRitualRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.CATALYST, 35, 35).addItemStacks(Arrays.asList(recipe.saplingType.getItems()));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 125, 35).addItemStack(recipe.output);
+        builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 35, 35).add(recipe.saplingType);
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 125, 35).add(recipe.output);
 
         var positions = new int[][]{{35, 1}, {35, 69}, {1, 35}, {69, 35}, {12, 12}, {58, 58}, {58, 12}, {12, 58}};
         for (var i = 0; i < recipe.ingredients.size(); i++)
-            builder.addSlot(RecipeIngredientRole.INPUT, positions[i][0], positions[i][1]).addItemStacks(Arrays.asList(recipe.ingredients.get(i).getItems()));
+            builder.addSlot(RecipeIngredientRole.INPUT, positions[i][0], positions[i][1]).add(recipe.ingredients.get(i));
     }
 
 }

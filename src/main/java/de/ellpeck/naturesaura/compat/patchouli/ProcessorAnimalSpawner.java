@@ -26,10 +26,11 @@ public class ProcessorAnimalSpawner implements IComponentProcessor {
             var id = Integer.parseInt(key.substring(5)) - 1;
             return this.recipe.ingredients.size() > id ? PatchouliCompat.ingredientVariable(this.recipe.ingredients.get(id), level.registryAccess()) : null;
         } else {
+            var entity = this.recipe.entity.value();
             return switch (key) {
-                case "name" -> IVariable.wrap(this.recipe.entity.getDescription().getString(), level.registryAccess());
-                case "entity" -> IVariable.wrap(BuiltInRegistries.ENTITY_TYPE.getKey(this.recipe.entity).toString(), level.registryAccess());
-                case "egg" -> IVariable.from(new ItemStack(SpawnEggItem.byId(this.recipe.entity)), level.registryAccess());
+                case "name" -> IVariable.wrap(entity.getDescription().getString(), level.registryAccess());
+                case "entity" -> IVariable.wrap(BuiltInRegistries.ENTITY_TYPE.getKey(entity).toString(), level.registryAccess());
+                case "egg" -> SpawnEggItem.byId(entity).map(e -> IVariable.from(new ItemStack(e.value()), level.registryAccess())).orElse(null);
                 default -> null;
             };
         }

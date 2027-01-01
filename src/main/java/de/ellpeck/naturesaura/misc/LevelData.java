@@ -2,7 +2,8 @@ package de.ellpeck.naturesaura.misc;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ListMultimap;
-import de.ellpeck.naturesaura.Helper;
+import com.mojang.serialization.DataResult;
+import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.misc.ILevelData;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityPickupStopper;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntitySpawnLamp;
@@ -19,16 +20,35 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 import java.util.*;
 
 public class LevelData extends SavedData implements ILevelData {
 
-    public static final SavedData.Factory<LevelData> FACTORY = new SavedData.Factory<>(LevelData::new, LevelData::new);
+    public static final SavedDataType<LevelData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "level_data"), LevelData::new, l -> CompoundTag.CODEC.flatXmap(data -> {
+        var reporter = new ProblemReporter.Collector();
+        var levelData = new LevelData(l, TagValueInput.create(reporter, l.registryAccess(), data));
+        return reporter.isEmpty() ? DataResult.success(levelData) : DataResult.error(() -> "Deserialization error in level data: " + reporter.getReport());
+    }, levelData -> {
+        var reporter = new ProblemReporter.Collector();
+        var data = TagValueOutput.createWithContext(reporter, l.registryAccess());
+        levelData.serialize(data);
+        return reporter.isEmpty() ? DataResult.success(data.buildResult()) : DataResult.error(() -> "Serialization error in level data: " + reporter.getReport());
+    }));
     public static LevelData client;
 
     public final ListMultimap<Identifier, Tuple<Vec3, Integer>> effectPowders = ArrayListMultimap.create();
@@ -36,15 +56,16 @@ public class LevelData extends SavedData implements ILevelData {
     public final List<BlockPos> recentlyConvertedMossStones = new ArrayList<>();
     public final Set<BlockEntitySpawnLamp> spawnLamps = new HashSet<>();
     public final Set<BlockEntityPickupStopper> pickupStoppers = new HashSet<>();
-    private final Map<String, ItemStackHandlerNA> enderStorages = new HashMap<>();
+    private final Map<String, ItemStacksResourceHandler> enderStorages = new HashMap<>();
 
-    public Level level;
+    public final Level level;
 
-    public LevelData() {
-
+    public LevelData(Level level) {
+        this.level = level;
     }
 
-    public LevelData(CompoundTag compound, HolderLookup.Provider registries) {
+    public LevelData(Level level, ValueInput input) {
+        this(level);
         for (var base : compound.getList("storages", 10)) {
             var storageComp = (CompoundTag) base;
             var storage = this.getEnderStorage(storageComp.getString("name"));
@@ -54,12 +75,11 @@ public class LevelData extends SavedData implements ILevelData {
             this.recentlyConvertedMossStones.add(BlockPos.of(((LongTag) base).getAsLong()));
     }
 
-    @Override
-    public CompoundTag save(CompoundTag compound, HolderLookup.Provider registries) {
+    public void serialize(ValueOutput output) {
         var storages = new ListTag();
         for (var entry : this.enderStorages.entrySet()) {
             var handler = entry.getValue();
-            if (Helper.isEmpty(handler))
+            if (ResourceHandlerUtil.isEmpty(handler))
                 continue;
             var storageComp = handler.serializeNBT(registries);
             storageComp.putString("name", entry.getKey());
@@ -81,16 +101,16 @@ public class LevelData extends SavedData implements ILevelData {
     }
 
     @Override
-    public ItemStackHandlerNA getEnderStorage(String name) {
-        return this.enderStorages.computeIfAbsent(name, n -> new ItemStackHandlerNA(27));
+    public ResourceHandler<ItemResource> getEnderStorage(String name) {
+        return this.enderStorages.computeIfAbsent(name, _ -> new ItemStacksResourceHandler(27));
     }
 
     @Override
     public boolean isEnderStorageLocked(String name) {
         var handler = this.getEnderStorage(name);
-        for (var i = 0; i < handler.getSlots(); i++) {
-            var stack = handler.getStackInSlot(i);
-            if (!stack.isEmpty() && stack.getItem() == ModItems.TOKEN_TERROR)
+        for (var i = 0; i < handler.size(); i++) {
+            var res = handler.getResource(i);
+            if (!res.isEmpty() && res.getItem() == ModItems.TOKEN_TERROR)
                 return true;
         }
         return false;

@@ -9,7 +9,6 @@ import de.ellpeck.naturesaura.api.render.ITrinketItem;
 import de.ellpeck.naturesaura.items.tools.ItemArmor;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import de.ellpeck.naturesaura.packet.PacketParticles;
-import de.ellpeck.naturesaura.reg.ModArmorMaterial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -25,11 +24,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import org.jspecify.annotations.Nullable;
 
 public class ItemShockwaveCreator extends ItemImpl implements ITrinketItem {
 
@@ -60,7 +57,7 @@ public class ItemShockwaveCreator extends ItemImpl implements ITrinketItem {
             if (living instanceof Player && !NaturesAuraAPI.instance().extractAuraFromPlayer((Player) living, 1000, false))
                 return;
 
-            var infusedSet = ItemArmor.isFullSetEquipped(living, ModArmorMaterial.INFUSED);
+            var infusedSet = ItemArmor.isFullSetEquipped(living, ModArmorMaterials.INFUSED);
             var range = 5;
             var mobs = levelIn.getEntitiesOfClass(LivingEntity.class, new AABB(
                 living.getX() - range, living.getY() - 0.5, living.getZ() - range,

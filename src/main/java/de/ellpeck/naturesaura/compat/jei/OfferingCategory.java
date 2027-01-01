@@ -7,12 +7,10 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-
-import java.util.Arrays;
 
 public class OfferingCategory implements IRecipeCategory<OfferingRecipe> {
 
@@ -23,7 +21,7 @@ public class OfferingCategory implements IRecipeCategory<OfferingRecipe> {
     }
 
     @Override
-    public RecipeType<OfferingRecipe> getRecipeType() {
+    public IRecipeType<OfferingRecipe> getRecipeType() {
         return JEINaturesAuraPlugin.OFFERING;
     }
 
@@ -33,8 +31,13 @@ public class OfferingCategory implements IRecipeCategory<OfferingRecipe> {
     }
 
     @Override
-    public IDrawable getBackground() {
-        return this.background;
+    public int getWidth() {
+        return this.background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return this.background.getHeight();
     }
 
     @Override
@@ -44,9 +47,9 @@ public class OfferingCategory implements IRecipeCategory<OfferingRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, OfferingRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 1, 15).addItemStacks(Arrays.asList(recipe.input.getItems()));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 66, 15).addItemStack(recipe.output);
-        builder.addSlot(RecipeIngredientRole.INPUT, 28, 1).addItemStacks(Arrays.asList(recipe.startItem.getItems()));
+        builder.addSlot(RecipeIngredientRole.INPUT, 1, 15).add(recipe.input);
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 66, 15).add(recipe.output);
+        builder.addSlot(RecipeIngredientRole.INPUT, 28, 1).add(recipe.startItem);
     }
 
 }

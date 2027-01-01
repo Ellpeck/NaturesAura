@@ -7,11 +7,11 @@ import de.ellpeck.naturesaura.items.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import top.theillusivec4.curios.api.CuriosCapability;
 import top.theillusivec4.curios.api.CuriosDataProvider;
@@ -35,10 +35,10 @@ public class CuriosCompat implements ICompat {
     @Override
     public void addCapabilities(RegisterCapabilitiesEvent event) {
         for (var item : CuriosCompat.TYPES.keySet()) {
-            event.registerItem(CuriosCapability.ITEM, (s, c) -> new ICurio() {
+            event.registerItem(CuriosCapability.ITEM, (s, _) -> new ICurio() {
                 @Override
                 public void curioTick(SlotContext slotContext) {
-                    s.getItem().inventoryTick(s, slotContext.entity().level(), slotContext.entity(), -1, false);
+                    s.getItem().inventoryTick(s, (ServerLevel) slotContext.entity().level(), slotContext.entity(), null);
                 }
 
                 @Override
@@ -60,8 +60,8 @@ public class CuriosCompat implements ICompat {
     }
 
     @Override
-    public void gatherData(GatherDataEvent event) {
-        event.getGenerator().addProvider(event.includeServer(), new CuriosProvider(event.getGenerator().getPackOutput(), event.getExistingFileHelper(), event.getLookupProvider()));
+    public void gatherServerData(GatherDataEvent.Server event) {
+        event.createProvider(CuriosProvider::new);
     }
 
     @Override
@@ -74,12 +74,12 @@ public class CuriosCompat implements ICompat {
 
     private static class CuriosProvider extends CuriosDataProvider {
 
-        public CuriosProvider(PackOutput output, ExistingFileHelper fileHelper, CompletableFuture<HolderLookup.Provider> registries) {
-            super(NaturesAura.MOD_ID, output, fileHelper, registries);
+        public CuriosProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(NaturesAura.MOD_ID, output, registries);
         }
 
         @Override
-        public void generate(HolderLookup.Provider provider, ExistingFileHelper existingFileHelper) {
+        public void generate(HolderLookup.Provider registries) {
             var types = CuriosCompat.TYPES.values().stream().distinct().toArray(String[]::new);
             this.createEntities("entities").addPlayer().addSlots(types);
             for (var type : types)

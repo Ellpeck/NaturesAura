@@ -11,8 +11,7 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
-import mezz.jei.api.ingredients.subtypes.UidContext;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -21,15 +20,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import org.jetbrains.annotations.Nullable;
 
 @JeiPlugin
 public class JEINaturesAuraPlugin implements IModPlugin {
 
-    public static final RecipeType<TreeRitualRecipe> TREE_RITUAL = RecipeType.create(NaturesAura.MOD_ID, "tree_ritual", TreeRitualRecipe.class);
-    public static final RecipeType<AltarRecipe> ALTAR = RecipeType.create(NaturesAura.MOD_ID, "altar", AltarRecipe.class);
-    public static final RecipeType<OfferingRecipe> OFFERING = RecipeType.create(NaturesAura.MOD_ID, "offering", OfferingRecipe.class);
-    public static final RecipeType<AnimalSpawnerRecipe> SPAWNER = RecipeType.create(NaturesAura.MOD_ID, "animal_spawner", AnimalSpawnerRecipe.class);
+    public static final IRecipeType<TreeRitualRecipe> TREE_RITUAL = IRecipeType.create(NaturesAura.MOD_ID, "tree_ritual", TreeRitualRecipe.class);
+    public static final IRecipeType<AltarRecipe> ALTAR = IRecipeType.create(NaturesAura.MOD_ID, "altar", AltarRecipe.class);
+    public static final IRecipeType<OfferingRecipe> OFFERING = IRecipeType.create(NaturesAura.MOD_ID, "offering", OfferingRecipe.class);
+    public static final IRecipeType<AnimalSpawnerRecipe> SPAWNER = IRecipeType.create(NaturesAura.MOD_ID, "animal_spawner", AnimalSpawnerRecipe.class);
 
     @Override
     public Identifier getPluginUid() {
@@ -49,42 +47,12 @@ public class JEINaturesAuraPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
-        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ModItems.EFFECT_POWDER, new ISubtypeInterpreter<>() {
-            @Override
-            public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
-                return ItemEffectPowder.getEffect(ingredient);
-            }
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ModItems.EFFECT_POWDER, (i, _) -> ItemEffectPowder.getEffect(i));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ModItems.AURA_BOTTLE, (i, _) -> ItemAuraBottle.getType(i).getName());
 
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-                var effect = ItemEffectPowder.getEffect(ingredient);
-                return effect != null ? effect.toString() : "";
-            }
-        });
-        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ModItems.AURA_BOTTLE, new ISubtypeInterpreter<>() {
-            @Override
-            public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
-                return ItemAuraBottle.getType(ingredient).getName();
-            }
-
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-                return ItemAuraBottle.getType(ingredient).getName().toString();
-            }
-        });
-
-        var auraInterpreter = new ISubtypeInterpreter<ItemStack>() {
-            @Override
-            public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
-                var container = ingredient.getCapability(NaturesAuraAPI.AURA_CONTAINER_ITEM_CAPABILITY);
-                return container != null ? container.getStoredAura() : null;
-            }
-
-            @Override
-            public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-                var container = ingredient.getCapability(NaturesAuraAPI.AURA_CONTAINER_ITEM_CAPABILITY);
-                return container != null ? String.valueOf(container.getStoredAura()) : "";
-            }
+        ISubtypeInterpreter<ItemStack> auraInterpreter = (i, _) -> {
+            var container = i.getCapability(NaturesAuraAPI.AURA_CONTAINER_ITEM_CAPABILITY);
+            return container != null ? container.getStoredAura() : null;
         };
         registration.registerSubtypeInterpreter(ModItems.AURA_CACHE, auraInterpreter);
         registration.registerSubtypeInterpreter(ModItems.AURA_TROVE, auraInterpreter);
@@ -92,20 +60,20 @@ public class JEINaturesAuraPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.GOLD_POWDER), JEINaturesAuraPlugin.TREE_RITUAL);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.WOOD_STAND), JEINaturesAuraPlugin.TREE_RITUAL);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.NATURE_ALTAR), JEINaturesAuraPlugin.ALTAR);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.OFFERING_TABLE), JEINaturesAuraPlugin.OFFERING);
-        registration.addRecipeCatalyst(new ItemStack(ModBlocks.ANIMAL_SPAWNER), JEINaturesAuraPlugin.SPAWNER);
+        registration.addCraftingStation(JEINaturesAuraPlugin.TREE_RITUAL, new ItemStack(ModBlocks.GOLD_POWDER));
+        registration.addCraftingStation(JEINaturesAuraPlugin.TREE_RITUAL, new ItemStack(ModBlocks.WOOD_STAND));
+        registration.addCraftingStation(JEINaturesAuraPlugin.ALTAR, new ItemStack(ModBlocks.NATURE_ALTAR));
+        registration.addCraftingStation(JEINaturesAuraPlugin.OFFERING, new ItemStack(ModBlocks.OFFERING_TABLE));
+        registration.addCraftingStation(JEINaturesAuraPlugin.SPAWNER, new ItemStack(ModBlocks.ANIMAL_SPAWNER));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        var manager = Minecraft.getInstance().level.getRecipeManager();
-        registration.addRecipes(JEINaturesAuraPlugin.TREE_RITUAL, manager.getAllRecipesFor(ModRecipes.TREE_RITUAL_TYPE).stream().map(RecipeHolder::value).toList());
-        registration.addRecipes(JEINaturesAuraPlugin.ALTAR, manager.getAllRecipesFor(ModRecipes.ALTAR_TYPE).stream().map(RecipeHolder::value).toList());
-        registration.addRecipes(JEINaturesAuraPlugin.OFFERING, manager.getAllRecipesFor(ModRecipes.OFFERING_TYPE).stream().map(RecipeHolder::value).toList());
-        registration.addRecipes(JEINaturesAuraPlugin.SPAWNER, manager.getAllRecipesFor(ModRecipes.ANIMAL_SPAWNER_TYPE).stream().map(RecipeHolder::value).toList());
+        var manager = Minecraft.getInstance().level.getServer().getRecipeManager().recipeMap();
+        registration.addRecipes(JEINaturesAuraPlugin.TREE_RITUAL, manager.byType(ModRecipes.TREE_RITUAL_TYPE).stream().map(RecipeHolder::value).toList());
+        registration.addRecipes(JEINaturesAuraPlugin.ALTAR, manager.byType(ModRecipes.ALTAR_TYPE).stream().map(RecipeHolder::value).toList());
+        registration.addRecipes(JEINaturesAuraPlugin.OFFERING, manager.byType(ModRecipes.OFFERING_TYPE).stream().map(RecipeHolder::value).toList());
+        registration.addRecipes(JEINaturesAuraPlugin.SPAWNER, manager.byType(ModRecipes.ANIMAL_SPAWNER_TYPE).stream().map(RecipeHolder::value).toList());
     }
 
 }

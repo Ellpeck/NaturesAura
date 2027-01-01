@@ -34,6 +34,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -53,7 +54,10 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
@@ -282,31 +286,24 @@ public final class Helper {
         return false;
     }
 
-    public static boolean isEmpty(IItemHandler handler) {
-        for (var i = 0; i < handler.getSlots(); i++)
-            if (!handler.getStackInSlot(i).isEmpty())
-                return false;
-        return true;
-    }
-
     public static AABB aabb(Vec3 pos) {
         return new AABB(pos.x, pos.y, pos.z, pos.x, pos.y, pos.z);
     }
 
     // This is how @ObjectHolder SHOULD work...
     public static <T> void populateObjectHolders(Class<?> clazz, Registry<T> registry, boolean useHolders) {
-        for (var entry : clazz.getFields()) {
-            if (!Modifier.isStatic(entry.getModifiers()))
+        for (var field : clazz.getFields()) {
+            if (!Modifier.isStatic(field.getModifiers()))
                 continue;
-            var location = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, entry.getName().toLowerCase(Locale.ROOT));
+            var location = Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, field.getName().toLowerCase(Locale.ROOT));
             if (!registry.containsKey(location)) {
-                NaturesAura.LOGGER.fatal("Couldn't find entry named " + location + " in registry");
+                NaturesAura.LOGGER.error("Couldn't find entry named {} in registry", location);
                 continue;
             }
             try {
-                entry.set(null, useHolders ? registry.getHolder(location).orElseThrow() : registry.get(location));
+                field.set(null, useHolders ? registry.get(location).orElseThrow() : registry.get(location));
             } catch (IllegalAccessException e) {
-                NaturesAura.LOGGER.error(e);
+                NaturesAura.LOGGER.error("Couldn't set field {} to value {}", field.getName(), location);
             }
         }
     }

@@ -11,7 +11,9 @@ public interface ICompat {
 
     default void setupClient() {}
 
-    default void gatherData(GatherDataEvent event) {}
+    default void gatherClientData(GatherDataEvent.Client event) {}
+
+    default void gatherServerData(GatherDataEvent.Server event) {}
 
     default void addItemTags(ItemTagProvider provider) {}
 

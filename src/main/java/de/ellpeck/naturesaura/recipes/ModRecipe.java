@@ -1,27 +1,56 @@
 package de.ellpeck.naturesaura.recipes;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 
-public abstract class ModRecipe implements Recipe<RecipeWrapper> {
+// we don't really use the recipe input system, but we want to use the recipe registry so we use this interface
+public abstract class ModRecipe implements Recipe<ModRecipe.DummyRecipeInput> {
 
     @Override
-    public boolean matches(RecipeWrapper inv, Level levelIn) {
-        // return true here so that we can easily get all recipes of a type from the recipe manager
-        return true;
+    public boolean matches(DummyRecipeInput input, Level level) {
+        return false;
     }
 
     @Override
-    public ItemStack assemble(RecipeWrapper input, HolderLookup.Provider registries) {
+    public ItemStack assemble(DummyRecipeInput input) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
+    public boolean showNotification() {
         return false;
+    }
+
+    @Override
+    public String group() {
+        return "";
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    public static class DummyRecipeInput implements RecipeInput {
+
+        private DummyRecipeInput() {}
+
+        @Override
+        public ItemStack getItem(int index) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int size() {
+            return 0;
+        }
+
     }
 
 }

@@ -19,14 +19,18 @@ import de.ellpeck.naturesaura.packet.PacketAuraChunk;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -46,6 +50,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.energy.EnergyStorage;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.apache.commons.lang3.tuple.Pair;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -61,7 +66,7 @@ public class ClientEvents {
     public static final List<PacketAuraChunk> PENDING_AURA_CHUNKS = new ArrayList<>();
     private static final ItemStack ITEM_FRAME = new ItemStack(Items.ITEM_FRAME);
     private static final ItemStack DISPENSER = new ItemStack(Blocks.DISPENSER);
-    private static final Map<Identifier, Tuple<ItemStack, Boolean>> SHOWING_EFFECTS = new HashMap<>();
+    private static final Map<Identifier, Pair<ItemStack, Boolean>> SHOWING_EFFECTS = new HashMap<>();
     private static ItemStack heldCache = ItemStack.EMPTY;
     private static ItemStack heldEye = ItemStack.EMPTY;
     private static ItemStack heldOcular = ItemStack.EMPTY;
@@ -104,12 +109,13 @@ public class ClientEvents {
             ClientEvents.PENDING_AURA_CHUNKS.removeIf(next -> next.tryHandle(mc.level));
 
             if (!mc.isPaused()) {
+                var random = mc.level.getRandom();
                 if (mc.level.getGameTime() % 20 == 0) {
                     var amount = Mth.floor(190 * ModConfig.instance.excessParticleAmount.get());
                     for (var i = 0; i < amount; i++) {
-                        var x = Mth.floor(mc.player.getX()) + mc.level.random.nextInt(64) - 32;
-                        var y = Mth.floor(mc.player.getY()) + mc.level.random.nextInt(32) - 16;
-                        var z = Mth.floor(mc.player.getZ()) + mc.level.random.nextInt(64) - 32;
+                        var x = Mth.floor(mc.player.getX()) + random.nextInt(64) - 32;
+                        var y = Mth.floor(mc.player.getY()) + random.nextInt(32) - 16;
+                        var z = Mth.floor(mc.player.getZ()) + random.nextInt(64) - 32;
                         var pos = Helper.getClosestAirAboveGround(mc.level, new BlockPos(x, y, z), 16).below();
                         var state = mc.level.getBlockState(pos);
                         var block = state.getBlock();
@@ -117,17 +123,17 @@ public class ClientEvents {
                             var excess = IAuraChunk.triangulateAuraInArea(mc.level, pos, 45) - IAuraChunk.DEFAULT_AURA;
                             if (excess > 0) {
                                 var chance = Math.max(10, 50 - excess / 25000);
-                                if (mc.level.random.nextInt(chance) <= 0)
+                                if (random.nextInt(chance) <= 0)
                                     NaturesAuraAPI.instance().spawnMagicParticle(
-                                        pos.getX() + mc.level.random.nextFloat(),
+                                        pos.getX() + random.nextFloat(),
                                         pos.getY() + 0.5F,
-                                        pos.getZ() + mc.level.random.nextFloat(),
-                                        mc.level.random.nextGaussian() * 0.01F,
-                                        mc.level.random.nextFloat() * 0.025F,
-                                        mc.level.random.nextGaussian() * 0.01F,
+                                        pos.getZ() + random.nextFloat(),
+                                        random.nextGaussian() * 0.01F,
+                                        random.nextFloat() * 0.025F,
+                                        random.nextGaussian() * 0.01F,
                                         block instanceof MyceliumBlock ? 0x875ca1 : BiomeColors.getAverageGrassColor(mc.level, pos),
-                                        Math.min(2F, 1F + mc.level.random.nextFloat() * (excess / 30000F)),
-                                        Math.min(300, 100 + mc.level.random.nextInt(excess / 3000 + 1)),
+                                        Math.min(2F, 1F + random.nextFloat() * (excess / 30000F)),
+                                        Math.min(300, 100 + random.nextInt(excess / 3000 + 1)),
                                         0F, false, true);
                             }
                         }
@@ -138,12 +144,12 @@ public class ClientEvents {
                     var inst = NaturesAuraAPI.instance();
                     inst.setParticleSpawnRange(512);
                     inst.setParticleDepth(false);
-                    for (var pos : ItemRangeVisualizer.VISUALIZED_RAILS.get(mc.level.dimension().location())) {
+                    for (var pos : ItemRangeVisualizer.VISUALIZED_RAILS.get(mc.level.dimension().identifier())) {
                         NaturesAuraAPI.instance().spawnMagicParticle(
-                            pos.getX() + mc.level.random.nextFloat(),
-                            pos.getY() + mc.level.random.nextFloat(),
-                            pos.getZ() + mc.level.random.nextFloat(),
-                            0F, 0F, 0F, 0xe0faff, mc.level.random.nextFloat() * 10 + 2, 100, 0F, false, true);
+                            pos.getX() + random.nextFloat(),
+                            pos.getY() + random.nextFloat(),
+                            pos.getZ() + random.nextFloat(),
+                            0F, 0F, 0F, 0xe0faff, random.nextFloat() * 10 + 2, 100, 0F, false, true);
                     }
                     inst.setParticleDepth(true);
                     inst.setParticleSpawnRange(32);
@@ -163,14 +169,12 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public void onLevelRender(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
-            return;
+    public void onLevelRender(RenderLevelStageEvent.AfterTranslucentParticles event) {
         var mc = Minecraft.getInstance();
-        var view = mc.gameRenderer.getMainCamera().getPosition();
+        var view = mc.gameRenderer.getMainCamera().position();
         var tesselator = Tesselator.getInstance();
 
-        mc.getProfiler().push(NaturesAura.MOD_ID + ":onLevelRender");
+        Profiler.get().push(NaturesAura.MOD_ID + ":onLevelRender");
 
         RenderSystem.enableDepthTest();
         var mv = RenderSystem.getModelViewStack();
@@ -185,8 +189,8 @@ public class ClientEvents {
         // aura spot debug
         ClientEvents.hoveringAuraSpot = null;
         if (mc.getDebugOverlay().showDebugScreen() && (mc.player.isCreative() || mc.player.isSpectator()) && ModConfig.instance.debugLevel.get()) {
-            var playerEye = mc.player.getEyePosition(event.getPartialTick().getGameTimeDeltaPartialTick(true));
-            var playerView = mc.player.getViewVector(event.getPartialTick().getGameTimeDeltaPartialTick(true)).normalize();
+            var playerEye = mc.player.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+            var playerView = mc.player.getViewVector(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true)).normalize();
             var range = mc.player.blockInteractionRange();
             var builder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             IAuraChunk.getSpotsInArea(mc.level, mc.player.blockPosition(), 64, (pos, spot) -> {
@@ -236,7 +240,7 @@ public class ClientEvents {
         RenderSystem.applyModelViewMatrix();
         RenderSystem.disableBlend();
 
-        mc.getProfiler().pop();
+        Profiler.get().pop();
     }
 
     private void renderVisualize(BufferBuilder buffer, IVisualizable visualize, Level level, BlockPos pos) {
@@ -264,34 +268,31 @@ public class ClientEvents {
                     var x = res.getGuiScaledWidth() / 2 + (conf == 0 ? -173 - (mc.player.getOffhandItem().isEmpty() ? 0 : 29) : 93);
                     var y = res.getGuiScaledHeight() - 8;
 
-                    stack.pushPose();
+                    stack.pushMatrix();
 
                     var color = container.getAuraColor();
-                    graphics.setColor((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F, 1);
                     if (width < 80)
-                        graphics.blit(ClientEvents.OVERLAYS, x + width, y, width, 0, 80 - width, 6, 256, 256);
+                        graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, x + width, y, width, 0, 80 - width, 6, 256, 256, color);
                     if (width > 0)
-                        graphics.blit(ClientEvents.OVERLAYS, x, y, 0, 6, width, 6, 256, 256);
+                        graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, x, y, 0, 6, width, 6, 256, 256, color);
 
                     var scale = 0.75F;
-                    stack.pushPose();
-                    stack.scale(scale, scale, scale);
-                    var s = ClientEvents.heldCache.getHoverName().getString();
-                    graphics.drawString(mc.font, s, conf == 1 ? x / scale : (x + 80) / scale - mc.font.width(s), (y - 7) / scale, color, true);
-                    stack.popPose();
+                    stack.pushMatrix();
+                    stack.scale(scale, scale);
+                    var s = ClientEvents.heldCache.getHoverName();
+                    graphics.text(mc.font, s, (int) (conf == 1 ? x / scale : (x + 80) / scale) - mc.font.width(s), (int) ((y - 7) / scale), color, true);
+                    stack.popMatrix();
 
-                    graphics.setColor(1F, 1F, 1F, 1);
-                    stack.pushPose();
+                    stack.pushMatrix();
                 }
             }
 
             if (!ClientEvents.heldEye.isEmpty() || !ClientEvents.heldOcular.isEmpty()) {
-                stack.pushPose();
+                stack.pushMatrix();
 
                 int conf = ModConfig.instance.auraBarLocation.get();
                 if (!mc.getDebugOverlay().showDebugScreen() && (conf != 2 || !(mc.screen instanceof ChatScreen))) {
                     var color = IAuraType.forLevel(mc.level).getColor();
-                    graphics.setColor((color >> 16 & 0xFF) / 255F, (color >> 8 & 0xFF) / 255F, (color & 0xFF) / 255F, 1);
 
                     var totalAmount = IAuraChunk.triangulateAuraInArea(mc.level, mc.player.blockPosition(), 35);
                     var totalPercentage = totalAmount / (IAuraChunk.DEFAULT_AURA * 2F);
@@ -300,58 +301,55 @@ public class ClientEvents {
 
                     var startX = conf % 2 == 0 ? 3 : res.getGuiScaledWidth() - 3 - 6;
                     var startY = conf < 2 ? 10 : (!ClientEvents.heldOcular.isEmpty() && (totalPercentage > 1F || totalPercentage < 0) ? -26 : 0) + res.getGuiScaledHeight() - 60;
-                    float plusOffX = conf % 2 == 0 ? 7 : -1 - 6;
+                    var plusOffX = conf % 2 == 0 ? 7 : -1 - 6;
                     var textX = conf % 2 == 0 ? 3 : res.getGuiScaledWidth() - 3 - mc.font.width(text) * textScale;
-                    float textY = conf < 2 ? 3 : res.getGuiScaledHeight() - 3 - 6;
+                    var textY = conf < 2 ? 3 : res.getGuiScaledHeight() - 3 - 6;
 
                     var tHeight = Mth.ceil(Mth.clamp(totalPercentage, 0F, 1F) * 50);
                     var y = !ClientEvents.heldOcular.isEmpty() && totalPercentage > 1F ? startY + 26 : startY;
                     if (tHeight < 50)
-                        graphics.blit(ClientEvents.OVERLAYS, startX, y, 6, 12, 6, 50 - tHeight, 256, 256);
+                        graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, startX, y, 6, 12, 6, 50 - tHeight, 256, 256, color);
                     if (tHeight > 0)
-                        graphics.blit(ClientEvents.OVERLAYS, startX, y + 50 - tHeight, 0, 12 + 50 - tHeight, 6, tHeight, 256, 256);
+                        graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, startX, y + 50 - tHeight, 0, 12 + 50 - tHeight, 6, tHeight, 256, 256, color);
 
                     if (!ClientEvents.heldOcular.isEmpty()) {
                         var topHeight = Mth.ceil(Mth.clamp((totalPercentage - 1F) * 2F, 0F, 1F) * 25);
                         if (topHeight > 0) {
                             if (topHeight < 25)
-                                graphics.blit(ClientEvents.OVERLAYS, startX, startY, 18, 12, 6, 25 - topHeight, 256, 256);
-                            graphics.blit(ClientEvents.OVERLAYS, startX, startY + 25 - topHeight, 12, 12 + 25 - topHeight, 6, topHeight, 256, 256);
+                                graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, startX, startY, 18, 12, 6, 25 - topHeight, 256, 256, color);
+                            graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, startX, startY + 25 - topHeight, 12, 12 + 25 - topHeight, 6, topHeight, 256, 256, color);
                         }
                         var bottomHeight = Mth.floor(Mth.clamp((totalPercentage + 1F) * 2F - 1F, 0F, 1F) * 25);
                         if (bottomHeight < 25) {
-                            graphics.blit(ClientEvents.OVERLAYS, startX, startY + 51, 18, 12, 6, 25 - bottomHeight, 256, 256);
+                            graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, startX, startY + 51, 18, 12, 6, 25 - bottomHeight, 256, 256, color);
                             if (bottomHeight > 0)
-                                graphics.blit(ClientEvents.OVERLAYS, startX, startY + 51 + 25 - bottomHeight, 12, 12 + 25 - bottomHeight, 6, bottomHeight, 256, 256);
+                                graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, startX, startY + 51 + 25 - bottomHeight, 12, 12 + 25 - bottomHeight, 6, bottomHeight, 256, 256, color);
                         }
                     }
 
                     if (totalPercentage > (ClientEvents.heldOcular.isEmpty() ? 1F : 1.5F))
-                        graphics.drawString(mc.font, "+", startX + plusOffX, startY - 0.5F, color, true);
+                        graphics.text(mc.font, "+", startX + plusOffX, startY - 1, color, true);
                     if (totalPercentage < (ClientEvents.heldOcular.isEmpty() ? 0F : -0.5F))
-                        graphics.drawString(mc.font, "-", startX + plusOffX, startY - 0.5F + (ClientEvents.heldOcular.isEmpty() ? 44 : 70), color, true);
+                        graphics.text(mc.font, "-", startX + plusOffX, startY - 1 + (ClientEvents.heldOcular.isEmpty() ? 44 : 70), color, true);
 
-                    stack.pushPose();
+                    stack.pushMatrix();
                     stack.scale(textScale, textScale, textScale);
-                    graphics.drawString(mc.font, text, textX / textScale, textY / textScale, color, true);
-                    stack.popPose();
+                    graphics.text(mc.font, text, (int) (textX / textScale), (int) (textY / textScale), color, true);
+                    stack.popMatrix();
 
                     if (!ClientEvents.heldOcular.isEmpty()) {
-                        stack.pushPose();
+                        stack.pushMatrix();
                         //stack.scale(scale, scale, scale);
                         var stackX = conf % 2 == 0 ? 10 : res.getGuiScaledWidth() - 22;
                         var stackY = conf < 2 ? 10 : res.getGuiScaledHeight() - 60;
                         for (var effect : ClientEvents.SHOWING_EFFECTS.values()) {
                             var itemStack = effect.getA();
                             Helper.renderItemInGui(graphics, itemStack, stackX, stackY, 1F);
-                            if (effect.getB()) {
-                                RenderSystem.disableDepthTest();
-                                graphics.blit(ClientEvents.OVERLAYS, stackX, stackY, 240, 0, 16, 16, 256, 256);
-                                RenderSystem.enableDepthTest();
-                            }
+                            if (effect.getB())
+                                graphics.blit(RenderPipelines.GUI_TEXTURED, ClientEvents.OVERLAYS, stackX, stackY, 240, 0, 16, 16, 256, 256);
                             stackY += 12;
                         }
-                        stack.popPose();
+                        stack.popMatrix();
                     }
                 }
 
@@ -420,17 +418,17 @@ public class ClientEvents {
                 }
 
                 graphics.setColor(1F, 1F, 1F, 1);
-                stack.popPose();
+                stack.popMatrix();
             }
 
             if (ClientEvents.hoveringAuraSpot != null) {
                 var format = NumberFormat.getInstance();
                 var spot = IAuraChunk.getAuraChunk(mc.level, ClientEvents.hoveringAuraSpot).getActualDrainSpot(ClientEvents.hoveringAuraSpot, false);
                 var color = spot.intValue() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED;
-                graphics.drawString(mc.font, "Pos: " + spot.pos.toShortString(), res.getGuiScaledWidth() / 2F + 5, res.getGuiScaledHeight() / 2F - 20, 0xFFFFFF, true);
-                graphics.drawString(mc.font, "Amount: " + color + format.format(spot.intValue()), res.getGuiScaledWidth() / 2F + 5, res.getGuiScaledHeight() / 2F - 10, 0xFFFFFF, true);
+                graphics.text(mc.font, "Pos: " + spot.pos.toShortString(), res.getGuiScaledWidth() / 2 + 5, res.getGuiScaledHeight() / 2 - 20, 0xFFFFFF, true);
+                graphics.text(mc.font, "Amount: " + color + format.format(spot.intValue()), res.getGuiScaledWidth() / 2 + 5, res.getGuiScaledHeight() / 2 - 10, 0xFFFFFF, true);
                 if (spot.originalSpreadPos != null)
-                    graphics.drawString(mc.font, "Dist from Original: " + (int) Math.sqrt(spot.pos.distSqr(spot.originalSpreadPos)) + " (" + spot.originalSpreadPos.toShortString() + ")", res.getGuiScaledWidth() / 2F + 5, res.getGuiScaledHeight() / 2F, 0xFFFFFF, true);
+                    graphics.text(mc.font, "Dist from Original: " + (int) Math.sqrt(spot.pos.distSqr(spot.originalSpreadPos)) + " (" + spot.originalSpreadPos.toShortString() + ")", res.getGuiScaledWidth() / 2 + 5, res.getGuiScaledHeight() / 2, 0xFFFFFF, true);
             }
         }
     }
@@ -443,7 +441,7 @@ public class ClientEvents {
         return String.format("%02d:%02d:%02d.%02d", hours, minutes, seconds, ticks);
     }
 
-    private void drawContainerInfo(GuiGraphics graphics, int stored, int max, int color, Minecraft mc, Window res, int yOffset, String name, String textBelow) {
+    private void drawContainerInfo(GuiGraphicsExtractor graphics, int stored, int max, int color, Minecraft mc, Window res, int yOffset, String name, String textBelow) {
         graphics.setColor((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F, 1);
 
         var x = res.getGuiScaledWidth() / 2 - 40;
@@ -455,10 +453,10 @@ public class ClientEvents {
         if (width > 0)
             graphics.blit(ClientEvents.OVERLAYS, x, y, 0, 6, width, 6, 256, 256);
 
-        graphics.drawString(mc.font, name, x + 40 - mc.font.width(name) / 2F, y - 9, color, true);
+        graphics.text(mc.font, name, x + 40 - mc.font.width(name) / 2, y - 9, color, true);
 
         if (textBelow != null)
-            graphics.drawString(mc.font, textBelow, x + 40 - mc.font.width(textBelow) / 2F, y + 7, color, true);
+            graphics.text(mc.font, textBelow, x + 40 - mc.font.width(textBelow) / 2, y + 7, color, true);
     }
 
 }

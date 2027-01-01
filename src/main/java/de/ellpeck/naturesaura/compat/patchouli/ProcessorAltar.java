@@ -1,7 +1,6 @@
 package de.ellpeck.naturesaura.compat.patchouli;
 
 import de.ellpeck.naturesaura.recipes.AltarRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import vazkii.patchouli.api.IComponentProcessor;
 import vazkii.patchouli.api.IVariable;
@@ -23,7 +22,7 @@ public class ProcessorAltar implements IComponentProcessor {
         return switch (key) {
             case "input" -> PatchouliCompat.ingredientVariable(this.recipe.input, level.registryAccess());
             case "output" -> IVariable.from(this.recipe.output, level.registryAccess());
-            case "catalyst" -> this.recipe.catalyst != Ingredient.EMPTY ? PatchouliCompat.ingredientVariable(this.recipe.catalyst, level.registryAccess()) : null;
+            case "catalyst" -> this.recipe.catalyst != null ? PatchouliCompat.ingredientVariable(this.recipe.catalyst, level.registryAccess()) : null;
             case "name" -> IVariable.wrap(this.recipe.output.getHoverName().getString(), level.registryAccess());
             default -> null;
         };
@@ -31,7 +30,7 @@ public class ProcessorAltar implements IComponentProcessor {
 
     @Override
     public boolean allowRender(String group) {
-        return group.isEmpty() || this.recipe != null && group.equals(this.recipe.catalyst == Ingredient.EMPTY ? "altar" : "catalyst");
+        return group.isEmpty() || this.recipe != null && group.equals(this.recipe.catalyst == null ? "altar" : "catalyst");
     }
 
 }

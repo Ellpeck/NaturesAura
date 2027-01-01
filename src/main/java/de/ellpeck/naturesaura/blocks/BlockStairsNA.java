@@ -1,9 +1,9 @@
 package de.ellpeck.naturesaura.blocks;
 
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.IModItem;
 import de.ellpeck.naturesaura.reg.ModRegistry;
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,8 +26,7 @@ public class BlockStairsNA extends StairBlock implements IModItem, ICustomBlockS
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.stairsBlock(this, generator.modLoc("block/" + this.textureName));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        blockModels.familyWithExistingFullBlock(this.baseState.getBlock()).stairs(this);
     }
-
 }

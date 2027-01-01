@@ -10,10 +10,11 @@ import de.ellpeck.naturesaura.chunk.AuraChunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Chicken;
+import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.EggItem;
@@ -88,7 +89,7 @@ public class AnimalEffect implements IDrainSpotEffect {
                 continue;
 
             if (stack.getCount() <= 1)
-                item.kill();
+                item.kill((ServerLevel) item.level());
             else {
                 stack.shrink(1);
                 item.setItem(stack);
@@ -103,10 +104,10 @@ public class AnimalEffect implements IDrainSpotEffect {
             IAuraChunk.getAuraChunk(level, closestSpot).drainAura(closestSpot, 2000);
         }
 
-        if (level.random.nextInt(20) <= this.chance) {
+        if (level.getRandom().nextInt(20) <= this.chance) {
             if (animals.size() < 2)
                 return;
-            var first = animals.get(level.random.nextInt(animals.size()));
+            var first = animals.get(level.getRandom().nextInt(animals.size()));
             if (first.isBaby() || first.isInLove())
                 return;
             if (!NaturesAuraAPI.instance().isEffectPowderActive(level, first.blockPosition(), AnimalEffect.NAME))
@@ -131,14 +132,16 @@ public class AnimalEffect implements IDrainSpotEffect {
 
     private void setInLove(Animal animal) {
         animal.setInLove(null);
-        for (var j = 0; j < 7; j++)
+        var random = animal.level().getRandom();
+        for (var j = 0; j < 7; j++) {
             animal.level().addParticle(ParticleTypes.HEART,
-                animal.getX() + (double) (animal.level().random.nextFloat() * animal.getBbWidth() * 2.0F) - animal.getBbWidth(),
-                animal.getY() + 0.5D + (double) (animal.level().random.nextFloat() * animal.getBbHeight()),
-                animal.getZ() + (double) (animal.level().random.nextFloat() * animal.getBbWidth() * 2.0F) - animal.getBbWidth(),
-                animal.level().random.nextGaussian() * 0.02D,
-                animal.level().random.nextGaussian() * 0.02D,
-                animal.level().random.nextGaussian() * 0.02D);
+                animal.getX() + (double) (random.nextFloat() * animal.getBbWidth() * 2.0F) - animal.getBbWidth(),
+                animal.getY() + 0.5D + (double) (random.nextFloat() * animal.getBbHeight()),
+                animal.getZ() + (double) (random.nextFloat() * animal.getBbWidth() * 2.0F) - animal.getBbWidth(),
+                random.nextGaussian() * 0.02D,
+                random.nextGaussian() * 0.02D,
+                random.nextGaussian() * 0.02D);
+        }
     }
 
     @Override

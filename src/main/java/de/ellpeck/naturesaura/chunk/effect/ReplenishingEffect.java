@@ -32,8 +32,8 @@ public class ReplenishingEffect implements IDrainSpotEffect {
             });
             if (!tiles.isEmpty()) {
                 var type = IAuraType.forLevel(level);
-                for (var i = level.random.nextInt(6); i >= 0; i--) {
-                    var tile = tiles.get(level.random.nextInt(tiles.size()));
+                for (var i = level.getRandom().nextInt(6); i >= 0; i--) {
+                    var tile = tiles.get(level.getRandom().nextInt(tiles.size()));
                     if (!tile.isAcceptableType(type))
                         continue;
                     var drained = tile.drainAuraPassively(-spot, false);

@@ -63,10 +63,10 @@ public class NetherGrassEffect implements IDrainSpotEffect {
             return;
         if (!this.calcValues(level, pos, spot))
             return;
-        for (var i = this.amount / 2 + level.random.nextInt(this.amount / 2); i >= 0; i--) {
-            var x = Mth.floor(pos.getX() + level.random.nextGaussian() * this.dist);
-            var y = Mth.floor(pos.getY() + level.random.nextGaussian() * this.dist);
-            var z = Mth.floor(pos.getZ() + level.random.nextGaussian() * this.dist);
+        for (var i = this.amount / 2 + level.getRandom().nextInt(this.amount / 2); i >= 0; i--) {
+            var x = Mth.floor(pos.getX() + level.getRandom().nextGaussian() * this.dist);
+            var y = Mth.floor(pos.getY() + level.getRandom().nextGaussian() * this.dist);
+            var z = Mth.floor(pos.getZ() + level.getRandom().nextGaussian() * this.dist);
 
             for (var yOff = -5; yOff <= 5; yOff++) {
                 var goalPos = new BlockPos(x, y + yOff, z);
@@ -102,5 +102,4 @@ public class NetherGrassEffect implements IDrainSpotEffect {
     public Identifier getName() {
         return NetherGrassEffect.NAME;
     }
-
 }

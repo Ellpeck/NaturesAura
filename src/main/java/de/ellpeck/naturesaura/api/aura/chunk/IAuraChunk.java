@@ -176,11 +176,12 @@ public interface IAuraChunk extends ValueIOSerializable {
             input.getLong("original_spread_pos").ifPresent(aLong -> this.originalSpreadPos = BlockPos.of(aLong));
         }
 
-        public void serialize(ValueOutput output) {
+        public ValueOutput serialize(ValueOutput output) {
             output.putLong("pos", this.pos.asLong());
             output.putInt("amount", this.intValue());
             if (this.originalSpreadPos != null)
                 output.putLong("original_spread_pos", this.originalSpreadPos.asLong());
+            return output;
         }
 
     }

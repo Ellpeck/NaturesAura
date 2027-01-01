@@ -198,7 +198,7 @@ public class BlockEntityNatureAltar extends BlockEntityImpl implements ITickable
     }
 
     private RecipeHolder<AltarRecipe> getRecipeForInput(ItemStack input) {
-        for (var holder : this.level.getRecipeManager().getRecipesFor(ModRecipes.ALTAR_TYPE, null, this.level)) {
+        for (var holder : this.level.getServer().getRecipeManager().getRecipesFor(ModRecipes.ALTAR_TYPE, null, this.level)) {
             var recipe = holder.value();
             if (recipe.input.test(input)) {
                 if (recipe.catalyst == Ingredient.EMPTY)

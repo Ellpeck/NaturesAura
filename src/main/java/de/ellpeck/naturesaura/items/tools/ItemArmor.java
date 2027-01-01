@@ -2,9 +2,8 @@ package de.ellpeck.naturesaura.items.tools;
 
 import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.reg.IModItem;
-import de.ellpeck.naturesaura.reg.ModArmorMaterial;
+import de.ellpeck.naturesaura.items.ModArmorMaterials;
 import de.ellpeck.naturesaura.reg.ModRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -23,7 +22,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,18 +30,18 @@ public class ItemArmor extends ArmorItem implements IModItem {
 
     private static final AttributeModifier SKY_MOVEMENT_MODIFIER = new AttributeModifier(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "sky_movement_speed"), 0.15F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier SKY_STEP_MODIFIER = new AttributeModifier(Identifier.fromNamespaceAndPath(NaturesAura.MOD_ID, "sky_step_modifier"), 0.5F, AttributeModifier.Operation.ADD_VALUE);
-    private static final Map<ModArmorMaterial, Item[]> SETS = new ConcurrentHashMap<>();
+    private static final Map<ModArmorMaterials, Item[]> SETS = new ConcurrentHashMap<>();
     private final String baseName;
-    private final ModArmorMaterial material;
+    private final ModArmorMaterials material;
 
-    public ItemArmor(String baseName, ModArmorMaterial materialIn, ArmorItem.Type equipmentSlotIn) {
+    public ItemArmor(String baseName, ModArmorMaterials materialIn, ArmorItem.Type equipmentSlotIn) {
         super(materialIn.material, equipmentSlotIn, new Properties().durability(materialIn.getDurability(equipmentSlotIn)));
         this.baseName = baseName;
         this.material = materialIn;
         ModRegistry.ALL_ITEMS.add(this);
     }
 
-    public static boolean isFullSetEquipped(LivingEntity entity, ModArmorMaterial material) {
+    public static boolean isFullSetEquipped(LivingEntity entity, ModArmorMaterials material) {
         var set = ItemArmor.SETS.computeIfAbsent(material, m -> {
             var computed = ModRegistry.ALL_ITEMS.stream()
                     .filter(i -> i instanceof ItemArmor a && a.material == material)
@@ -77,11 +75,11 @@ public class ItemArmor extends ArmorItem implements IModItem {
         public static void onAttack(LivingIncomingDamageEvent event) {
             var entity = event.getEntity();
             if (!entity.level().isClientSide) {
-                if (ItemArmor.isFullSetEquipped(entity, ModArmorMaterial.INFUSED)) {
+                if (ItemArmor.isFullSetEquipped(entity, ModArmorMaterials.INFUSED)) {
                     var source = event.getSource().getEntity();
                     if (source instanceof LivingEntity)
                         ((LivingEntity) source).addEffect(new MobEffectInstance(MobEffects.WITHER, 40));
-                } else if (ItemArmor.isFullSetEquipped(entity, ModArmorMaterial.DEPTH)) {
+                } else if (ItemArmor.isFullSetEquipped(entity, ModArmorMaterials.DEPTH)) {
                     for (var other : entity.level().getEntitiesOfClass(LivingEntity.class, new AABB(entity.position(), entity.position()).inflate(2))) {
                         if (other != entity && (!(entity instanceof Player player) || !player.isAlliedTo(other)))
                             other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 255));
@@ -97,7 +95,7 @@ public class ItemArmor extends ArmorItem implements IModItem {
             var step = player.getAttribute(Attributes.STEP_HEIGHT);
             var key = NaturesAura.MOD_ID + ":sky_equipped";
             var nbt = player.getPersistentData();
-            var equipped = ItemArmor.isFullSetEquipped(player, ModArmorMaterial.SKY);
+            var equipped = ItemArmor.isFullSetEquipped(player, ModArmorMaterials.SKY);
             if (equipped && !nbt.getBoolean(key)) {
                 // we just equipped it
                 nbt.putBoolean(key, true);

@@ -23,7 +23,7 @@ public class EnabledCondition implements ICondition {
         try {
             this.config = (ModConfigSpec.ConfigValue<Boolean>) ModConfig.class.getField(name).get(ModConfig.instance);
         } catch (IllegalAccessException | NoSuchFieldException e) {
-            NaturesAura.LOGGER.error(e);
+            NaturesAura.LOGGER.error("Failed to parse config value for enabled condition {}", name, e);
         }
     }
 
@@ -36,5 +36,4 @@ public class EnabledCondition implements ICondition {
     public MapCodec<? extends ICondition> codec() {
         return EnabledCondition.CODEC;
     }
-
 }

@@ -3,6 +3,7 @@ package de.ellpeck.naturesaura.chunk;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import de.ellpeck.naturesaura.ModConfig;
+import de.ellpeck.naturesaura.NaturesAura;
 import de.ellpeck.naturesaura.api.NaturesAuraAPI;
 import de.ellpeck.naturesaura.api.aura.chunk.IAuraChunk;
 import de.ellpeck.naturesaura.api.aura.chunk.IDrainSpotEffect;
@@ -13,14 +14,16 @@ import de.ellpeck.naturesaura.misc.LevelData;
 import de.ellpeck.naturesaura.packet.PacketAuraChunk;
 import de.ellpeck.naturesaura.packet.PacketHandler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Tuple;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.apache.commons.lang3.tuple.Pair;
@@ -127,16 +130,20 @@ public class AuraChunk implements IAuraChunk {
         var expX = spot.pos.getX() >> 4;
         var expZ = spot.pos.getZ() >> 4;
         var myPos = this.chunk.getPos();
-        if (expX != myPos.x || expZ != myPos.z)
-            throw new IllegalArgumentException("Tried to add drain spot " + spot.pos + " to chunk at " + myPos.x + ", " + myPos.z + " when it should've been added to chunk at " + expX + ", " + expZ);
+        if (expX != myPos.x() || expZ != myPos.z())
+            throw new IllegalArgumentException("Tried to add drain spot " + spot.pos + " to chunk at " + myPos.x() + ", " + myPos.z() + " when it should've been added to chunk at " + expX + ", " + expZ);
 
         this.drainSpots.put(spot.pos, spot);
     }
 
     public void setSpots(Collection<CompoundTag> spots) {
         this.drainSpots.clear();
-        for (var spot : spots)
-            this.addDrainSpot(new DrainSpot(spot));
+        for (var spot : spots) {
+            try (var reporter = new ProblemReporter.ScopedCollector(NaturesAura.LOGGER)) {
+                var input = TagValueInput.create(reporter, this.chunk.getLevel().registryAccess(), spot);
+                this.addDrainSpot(new DrainSpot(input));
+            }
+        }
         this.addOrRemoveAsActive();
     }
 
@@ -147,7 +154,7 @@ public class AuraChunk implements IAuraChunk {
 
     @Override
     public void markDirty() {
-        this.chunk.setUnsaved(true);
+        this.chunk.markUnsaved();
         this.needsSync = true;
         this.auraAndSpotAmountCache.clear();
         this.limitSpotCache.clear();
@@ -169,7 +176,7 @@ public class AuraChunk implements IAuraChunk {
         if (this.needsSync) {
             var pos = this.chunk.getPos();
             PacketHandler.sendToAllLoaded(level,
-                new BlockPos(pos.x * 16, 0, pos.z * 16),
+                new BlockPos(pos.x() * 16, 0, pos.z() * 16),
                 this.makePacket());
             this.needsSync = false;
         }
@@ -177,7 +184,13 @@ public class AuraChunk implements IAuraChunk {
 
     public PacketAuraChunk makePacket() {
         var pos = this.chunk.getPos();
-        return new PacketAuraChunk(pos.x, pos.z, this.drainSpots.values().stream().map(DrainSpot::serializeNBT).toList());
+        return new PacketAuraChunk(pos.x(), pos.z(), this.drainSpots.values().stream().map(s -> {
+            try (var reporter = new ProblemReporter.ScopedCollector(NaturesAura.LOGGER)) {
+                var output = TagValueOutput.createWithContext(reporter, this.chunk.getLevel().registryAccess());
+                s.serialize(output);
+                return output.buildResult();
+            }
+        }).toList());
     }
 
     public void getSpots(BlockPos pos, int radius, BiConsumer<BlockPos, Integer> consumer) {
@@ -223,17 +236,17 @@ public class AuraChunk implements IAuraChunk {
                 }
             });
             ret = new Pair[]{
-                Pair.of(lowestSpot.getValue(), lowestAmount.intValue()),
-                Pair.of(highestSpot.getValue(), highestAmount.intValue())};
+                Pair.of(lowestSpot.get(), lowestAmount.intValue()),
+                Pair.of(highestSpot.get(), highestAmount.intValue())};
             this.limitSpotCache.put(pos, radius, ret);
         }
         return ret;
     }
 
-    public void getActiveEffectIcons(Player player, Map<Identifier, Tuple<ItemStack, Boolean>> icons) {
+    public void getActiveEffectIcons(Player player, Map<Identifier, Pair<ItemStack, Boolean>> icons) {
         for (var effect : this.effects) {
             var alreadyThere = icons.get(effect.getName());
-            if (alreadyThere != null && alreadyThere.getB())
+            if (alreadyThere != null && alreadyThere.getRight())
                 continue;
             for (var entry : this.drainSpots.entrySet()) {
                 var pos = entry.getKey();
@@ -244,32 +257,28 @@ public class AuraChunk implements IAuraChunk {
                 var stack = effect.getDisplayIcon();
                 if (stack.isEmpty())
                     continue;
-                icons.put(effect.getName(), new Tuple<>(stack, state == ActiveType.INHIBITED));
+                icons.put(effect.getName(), Pair.of(stack, state == ActiveType.INHIBITED));
             }
         }
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
-        var list = new ListTag();
+    public void serialize(ValueOutput output) {
+        var list = output.childrenList("drain_spots");
         for (var spot : this.drainSpots.values())
-            list.add(spot.serializeNBT());
-        var compound = new CompoundTag();
-        compound.put("drain_spots", list);
-        return compound;
+            spot.serialize(list.addChild());
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag compound) {
+    public void deserialize(ValueInput input) {
         this.drainSpots.clear();
-        var list = compound.getList("drain_spots", 10);
-        for (var base : list)
-            this.addDrainSpot(new DrainSpot((CompoundTag) base));
+        for (var spot : input.childrenListOrEmpty("drain_spots"))
+            this.addDrainSpot(new DrainSpot(spot));
         this.addOrRemoveAsActive();
     }
 
     private void addOrRemoveAsActive() {
-        var chunkPos = this.chunk.getPos().toLong();
+        var chunkPos = this.chunk.getPos().pack();
         var data = (LevelData) ILevelData.getLevelData(this.chunk.getLevel());
         if (!this.drainSpots.isEmpty()) {
             data.auraChunksWithSpots.put(chunkPos, this);

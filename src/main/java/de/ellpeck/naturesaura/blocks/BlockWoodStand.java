@@ -5,15 +5,16 @@ import de.ellpeck.naturesaura.blocks.multi.Multiblocks;
 import de.ellpeck.naturesaura.blocks.tiles.BlockEntityWoodStand;
 import de.ellpeck.naturesaura.blocks.tiles.ModBlockEntities;
 import de.ellpeck.naturesaura.blocks.tiles.render.RenderWoodStand;
-import de.ellpeck.naturesaura.data.BlockStateGenerator;
 import de.ellpeck.naturesaura.recipes.ModRecipes;
 import de.ellpeck.naturesaura.reg.IAxeBreakable;
 import de.ellpeck.naturesaura.reg.ICustomBlockState;
 import de.ellpeck.naturesaura.reg.ITESRProvider;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -33,7 +34,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider<BlockEntityWoodStand>, ICustomBlockState, IAxeBreakable {
+public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider, ICustomBlockState, IAxeBreakable {
 
     private static final VoxelShape SHAPE = Shapes.create(3 / 16F, 0F, 3 / 16F, 13 / 16F, 13 / 16F, 13 / 16F);
 
@@ -48,7 +49,6 @@ public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider<
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public VoxelShape getShape(BlockState state, BlockGetter levelIn, BlockPos pos, CollisionContext context) {
         return BlockWoodStand.SHAPE;
     }
@@ -57,11 +57,13 @@ public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider<
     public void onTreeGrow(BlockGrowFeatureEvent event) {
         var level = event.getLevel();
         var pos = event.getPos();
-        if (!level.isClientSide() && level instanceof Level) {
+        if (!level.isClientSide()) {
             if (Multiblocks.TREE_RITUAL.isComplete((Level) level, pos)) {
                 var saplingStack = new ItemStack(level.getBlockState(pos).getBlock());
                 if (!saplingStack.isEmpty()) {
-                    for (var recipe : ((Level) level).getRecipeManager().getRecipesFor(ModRecipes.TREE_RITUAL_TYPE, null, (Level) level)) {
+                    var it = level.getServer().getRecipeManager().recipeMap().byType(ModRecipes.TREE_RITUAL_TYPE).iterator();
+                    while (it.hasNext()) {
+                        var recipe = it.next();
                         if (recipe.value().saplingType.test(saplingStack)) {
                             List<Ingredient> required = new ArrayList<>(recipe.value().ingredients);
                             var toPick = new MutableObject<BlockEntityWoodStand>();
@@ -76,7 +78,7 @@ public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider<
                                             if (req.test(stack)) {
                                                 required.remove(i);
 
-                                                if (toPick.getValue() == null) {
+                                                if (toPick.get() == null) {
                                                     toPick.setValue(stand);
                                                 }
                                                 return true;
@@ -89,7 +91,7 @@ public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider<
                             });
 
                             if (fine && required.isEmpty()) {
-                                toPick.getValue().setRitual(pos, recipe);
+                                toPick.get().setRitual(pos, recipe);
                                 break;
                             }
                         }
@@ -100,13 +102,14 @@ public class BlockWoodStand extends BlockContainerImpl implements ITESRProvider<
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         return Helper.putStackOnTile(player, hand, pos, 0, true);
     }
 
     @Override
-    public void generateCustomBlockState(BlockStateGenerator generator) {
-        generator.simpleBlock(this, generator.models().getExistingFile(generator.modLoc(this.getBaseName())));
+    public void generateCustomBlockState(BlockModelGenerators blockModels) {
+        var existing = ModelLocationUtils.getModelLocation(this);
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(this, BlockModelGenerators.plainVariant(existing)));
     }
 
     @Override

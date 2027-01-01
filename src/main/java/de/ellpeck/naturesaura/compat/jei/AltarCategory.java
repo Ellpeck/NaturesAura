@@ -8,15 +8,11 @@ import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-
-import java.util.Arrays;
-import java.util.Collections;
 
 public class AltarCategory implements IRecipeCategory<AltarRecipe> {
 
@@ -28,7 +24,7 @@ public class AltarCategory implements IRecipeCategory<AltarRecipe> {
     }
 
     @Override
-    public RecipeType<AltarRecipe> getRecipeType() {
+    public IRecipeType<AltarRecipe> getRecipeType() {
         return JEINaturesAuraPlugin.ALTAR;
     }
 
@@ -38,8 +34,13 @@ public class AltarCategory implements IRecipeCategory<AltarRecipe> {
     }
 
     @Override
-    public IDrawable getBackground() {
-        return this.background;
+    public int getWidth() {
+        return this.background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return this.background.getHeight();
     }
 
     @Override
@@ -49,9 +50,15 @@ public class AltarCategory implements IRecipeCategory<AltarRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, AltarRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 1, 19).addItemStacks(Arrays.asList(recipe.input.getItems()));
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 81, 19).addItemStack(recipe.output);
-        builder.addSlot(RecipeIngredientRole.CATALYST, 38, 19).addItemStacks(recipe.catalyst == Ingredient.EMPTY ? Collections.singletonList(this.altar) : Arrays.asList(recipe.catalyst.getItems()));
+        builder.addSlot(RecipeIngredientRole.INPUT, 1, 19).add(recipe.input);
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 81, 19).add(recipe.output);
+
+        var craftingStationSlot = builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, 38, 19);
+        if (recipe.catalyst != null) {
+            craftingStationSlot.add(recipe.catalyst);
+        } else {
+            craftingStationSlot.add(this.altar);
+        }
     }
 
 }

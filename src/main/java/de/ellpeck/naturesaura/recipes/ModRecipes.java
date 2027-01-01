@@ -17,16 +17,16 @@ import java.util.List;
 public final class ModRecipes {
 
     public static final RecipeType<AltarRecipe> ALTAR_TYPE = new RecipeType<>();
-    public static final RecipeSerializer<AltarRecipe> ALTAR_SERIALIZER = new AltarRecipe.Serializer();
+    public static final RecipeSerializer<AltarRecipe> ALTAR_SERIALIZER = new RecipeSerializer<>(AltarRecipe.CODEC, AltarRecipe.STREAM_CODEC);
 
     public static final RecipeType<AnimalSpawnerRecipe> ANIMAL_SPAWNER_TYPE = new RecipeType<>();
-    public static final RecipeSerializer<AnimalSpawnerRecipe> ANIMAL_SPAWNER_SERIALIZER = new AnimalSpawnerRecipe.Serializer();
+    public static final RecipeSerializer<AnimalSpawnerRecipe> ANIMAL_SPAWNER_SERIALIZER = new RecipeSerializer<>(AnimalSpawnerRecipe.CODEC, AnimalSpawnerRecipe.STREAM_CODEC);
 
     public static final RecipeType<OfferingRecipe> OFFERING_TYPE = new RecipeType<>();
-    public static final RecipeSerializer<OfferingRecipe> OFFERING_SERIALIZER = new OfferingRecipe.Serializer();
+    public static final RecipeSerializer<OfferingRecipe> OFFERING_SERIALIZER = new RecipeSerializer<>(OfferingRecipe.CODEC, OfferingRecipe.STREAM_CODEC);
 
     public static final RecipeType<TreeRitualRecipe> TREE_RITUAL_TYPE = new RecipeType<>();
-    public static final RecipeSerializer<TreeRitualRecipe> TREE_RITUAL_SERIALIZER = new TreeRitualRecipe.Serializer();
+    public static final RecipeSerializer<TreeRitualRecipe> TREE_RITUAL_SERIALIZER = new RecipeSerializer<>(TreeRitualRecipe.CODEC, TreeRitualRecipe.STREAM_CODEC);
 
     public static void init() {
         NaturesAuraAPI.BOTANIST_PICKAXE_CONVERSIONS.put(
@@ -121,7 +121,5 @@ public final class ModRecipes {
         public String toString() {
             return BuiltInRegistries.RECIPE_TYPE.getKey(this).toString();
         }
-
     }
-
 }

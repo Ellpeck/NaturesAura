@@ -67,10 +67,10 @@ public class PlantBoostEffect implements IDrainSpotEffect {
     public void update(Level level, LevelChunk chunk, IAuraChunk auraChunk, BlockPos pos, Integer spot, AuraChunk.DrainSpot actualSpot) {
         if (!this.calcValues(level, pos, spot))
             return;
-        for (var i = this.amount / 2 + level.random.nextInt(this.amount / 2); i >= 0; i--) {
-            var x = Mth.floor(pos.getX() + (2 * level.random.nextFloat() - 1) * this.dist);
-            var y = Mth.floor(pos.getY() + (2 * level.random.nextFloat() - 1) * this.dist / 2);
-            var z = Mth.floor(pos.getZ() + (2 * level.random.nextFloat() - 1) * this.dist);
+        for (var i = this.amount / 2 + level.getRandom().nextInt(this.amount / 2); i >= 0; i--) {
+            var x = Mth.floor(pos.getX() + (2 * level.getRandom().nextFloat() - 1) * this.dist);
+            var y = Mth.floor(pos.getY() + (2 * level.getRandom().nextFloat() - 1) * this.dist / 2);
+            var z = Mth.floor(pos.getZ() + (2 * level.getRandom().nextFloat() - 1) * this.dist);
             var plantPos = Helper.getClosestAirAboveGround(level, new BlockPos(x, y, z), this.dist / 2).below();
             if (plantPos.distSqr(pos) <= this.dist * this.dist && level.isLoaded(plantPos)) {
                 if (NaturesAuraAPI.instance().isEffectPowderActive(level, plantPos, PlantBoostEffect.NAME))
@@ -81,7 +81,7 @@ public class PlantBoostEffect implements IDrainSpotEffect {
                 if (block instanceof BonemealableBlock growable && !PlantBoostEffect.EXCEPTIONS.contains(block) && !(block instanceof DoublePlantBlock) && !(block instanceof TallGrassBlock)) {
                     if (growable.isValidBonemealTarget(level, plantPos, state)) {
                         try {
-                            growable.performBonemeal((ServerLevel) level, level.random, plantPos, state);
+                            growable.performBonemeal((ServerLevel) level, level.getRandom(), plantPos, state);
                         } catch (Exception e) {
                             // a lot of stuff throws here (double plants where generation only caused half of it to exist, bamboo at level height...)
                             // so just catch all, bleh
@@ -106,5 +106,4 @@ public class PlantBoostEffect implements IDrainSpotEffect {
     public Identifier getName() {
         return PlantBoostEffect.NAME;
     }
-
 }

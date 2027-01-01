@@ -41,7 +41,7 @@ public final class Multiblocks {
             // try-catch to prevent blocks that need to have been placed crashing here
             try {
                 var stack = new ItemStack(state.getBlock());
-                return !stack.isEmpty() && level.getServer().getRecipeManager().recipeMap().getRecipesFor(ModRecipes.TREE_RITUAL_TYPE, null, level).anyMatch(r -> r.value().saplingType.test(stack));
+                return !stack.isEmpty() && level.getServer().getRecipeManager().recipeMap().byType(ModRecipes.TREE_RITUAL_TYPE).stream().anyMatch(r -> r.value().saplingType.test(stack));
             } catch (Exception e) {
                 return false;
             }
@@ -101,4 +101,5 @@ public final class Multiblocks {
     public static void init() {
         // no-op, just to load the class
     }
+
 }
